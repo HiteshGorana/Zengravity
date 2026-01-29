@@ -162,6 +162,12 @@ struct AppFeature {
                 return .run { send in
                     do {
                         try await syncService.pushLocalChanges()
+                        try await syncService.pullRemoteChanges()
+                        
+                        // Refresh UI with latest data
+                        let trips = try await databaseClient.fetchTrips()
+                        await send(.tripsLoaded(.success(trips)))
+                        
                     } catch {
                         // Use a more robust logging format to avoid console render issues
                         if let pgError = error as? PostgrestError {

@@ -25,6 +25,7 @@ struct DatabaseClient: Sendable {
     var fetchDirtyTrips: @Sendable () async throws -> [Trip] = { [] }
     var markTripAsSynced: @Sendable (UUID) async throws -> Void
     var markTripsAsSynced: @Sendable ([UUID]) async throws -> Void
+    var upsertTrips: @Sendable ([Trip]) async throws -> Void
     
     // MARK: - Itinerary Item Operations
     
@@ -34,6 +35,7 @@ struct DatabaseClient: Sendable {
     var fetchDirtyItineraryItems: @Sendable () async throws -> [ItineraryItem] = { [] }
     var markItineraryItemAsSynced: @Sendable (UUID) async throws -> Void
     var markItineraryItemsAsSynced: @Sendable ([UUID]) async throws -> Void
+    var upsertItineraryItems: @Sendable ([ItineraryItem]) async throws -> Void
     
     // MARK: - Expense Operations
     
@@ -44,6 +46,7 @@ struct DatabaseClient: Sendable {
     var fetchDirtyExpenses: @Sendable () async throws -> [Expense] = { [] }
     var markExpenseAsSynced: @Sendable (UUID) async throws -> Void
     var markExpensesAsSynced: @Sendable ([UUID]) async throws -> Void
+    var upsertExpenses: @Sendable ([Expense]) async throws -> Void
 }
 
 
@@ -61,19 +64,22 @@ extension DatabaseClient: DependencyKey {
             fetchDirtyTrips: { try await database.fetchDirtyTrips() },
             markTripAsSynced: { try await database.markTripAsSynced(id: $0) },
             markTripsAsSynced: { try await database.markTripsAsSynced(ids: $0) },
+            upsertTrips: { try await database.upsertTrips($0) },
             fetchItineraryItems: { try await database.fetchItineraryItems(tripId: $0) },
             saveItineraryItem: { try await database.saveItineraryItem($0) },
             deleteItineraryItem: { try await database.deleteItineraryItem(id: $0) },
             fetchDirtyItineraryItems: { try await database.fetchDirtyItineraryItems() },
             markItineraryItemAsSynced: { try await database.markItineraryItemAsSynced(id: $0) },
             markItineraryItemsAsSynced: { try await database.markItineraryItemsAsSynced(ids: $0) },
+            upsertItineraryItems: { try await database.upsertItineraryItems($0) },
             fetchExpenses: { try await database.fetchExpenses(tripId: $0) },
             saveExpense: { try await database.saveExpense($0) },
             deleteExpense: { try await database.deleteExpense(id: $0) },
             totalExpenses: { try await database.totalExpenses(tripId: $0) },
             fetchDirtyExpenses: { try await database.fetchDirtyExpenses() },
             markExpenseAsSynced: { try await database.markExpenseAsSynced(id: $0) },
-            markExpensesAsSynced: { try await database.markExpensesAsSynced(ids: $0) }
+            markExpensesAsSynced: { try await database.markExpensesAsSynced(ids: $0) },
+            upsertExpenses: { try await database.upsertExpenses($0) }
         )
 
     }
@@ -114,6 +120,7 @@ extension DatabaseClient: DependencyKey {
             fetchDirtyTrips: { [] },
             markTripAsSynced: { _ in },
             markTripsAsSynced: { _ in },
+            upsertTrips: { _ in },
             fetchItineraryItems: { tripId in
                 mockItems.filter { $0.tripId == tripId }
             },
@@ -122,6 +129,7 @@ extension DatabaseClient: DependencyKey {
             fetchDirtyItineraryItems: { [] },
             markItineraryItemAsSynced: { _ in },
             markItineraryItemsAsSynced: { _ in },
+            upsertItineraryItems: { _ in },
             fetchExpenses: { _ in [] },
             saveExpense: { _ in },
             deleteExpense: { _ in },
@@ -129,7 +137,8 @@ extension DatabaseClient: DependencyKey {
             totalExpenses: { _ in Decimal(150.50) },
             fetchDirtyExpenses: { [] },
             markExpenseAsSynced: { _ in },
-            markExpensesAsSynced: { _ in }
+            markExpensesAsSynced: { _ in },
+            upsertExpenses: { _ in }
         )
 
     }

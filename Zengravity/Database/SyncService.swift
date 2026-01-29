@@ -47,6 +47,29 @@ actor SyncService {
         }
     }
     
+    /// Pulls remote changes from Supabase and reconciles them with the local database.
+    func pullRemoteChanges() async throws {
+        try await retry {
+            // 1. Pull Trips (Must be first due to FK constraints)
+            print("⬇️ Pulling trips...")
+            let trips: [Trip] = try await supabase.from("trips").select().execute().value
+            try await databaseClient.upsertTrips(trips)
+            print("   ✅ Pulled \(trips.count) trips")
+            
+            // 2. Pull Itinerary Items
+            print("⬇️ Pulling itinerary items...")
+            let items: [ItineraryItem] = try await supabase.from("itinerary_items").select().execute().value
+            try await databaseClient.upsertItineraryItems(items)
+            print("   ✅ Pulled \(items.count) itinerary items")
+            
+            // 3. Pull Expenses
+            print("⬇️ Pulling expenses...")
+            let expenses: [Expense] = try await supabase.from("expenses").select().execute().value
+            try await databaseClient.upsertExpenses(expenses)
+            print("   ✅ Pulled \(expenses.count) expenses")
+        }
+    }
+    
     /// Helper for retrying transient network operations.
     private func retry<T>(
         maxAttempts: Int = 3,
@@ -79,11 +102,6 @@ actor SyncService {
 
 
 
-    
-    /// Periodically pulls updates from Supabase (Simple implementation).
-    func pullRemoteChanges() async throws {
-        // TODO: Implement pull logic with updatedAt filters
-    }
 }
 
 // MARK: - Dependency Key

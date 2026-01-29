@@ -137,6 +137,24 @@ extension AppDatabase {
                 .updateAll(db, Trip.Columns.dirtyFlag.set(to: false))
         }
     }
+    
+    func upsertTrips(_ trips: [Trip]) async throws {
+        try await write { db in
+            for remoteTrip in trips {
+                if let localTrip = try Trip.fetchOne(db, id: remoteTrip.id) {
+                    if remoteTrip.updatedAt > localTrip.updatedAt {
+                        var toSave = remoteTrip
+                        toSave.dirtyFlag = false // Remote data is by definition synced
+                        try toSave.save(db)
+                    }
+                } else {
+                    var toSave = remoteTrip
+                    toSave.dirtyFlag = false
+                    try toSave.save(db)
+                }
+            }
+        }
+    }
 }
 
 
@@ -185,6 +203,24 @@ extension AppDatabase {
                 .updateAll(db, ItineraryItem.Columns.dirtyFlag.set(to: false))
         }
     }
+    
+    func upsertItineraryItems(_ items: [ItineraryItem]) async throws {
+        try await write { db in
+            for remoteItem in items {
+                if let localItem = try ItineraryItem.fetchOne(db, id: remoteItem.id) {
+                    if remoteItem.updatedAt > localItem.updatedAt {
+                        var toSave = remoteItem
+                        toSave.dirtyFlag = false
+                        try toSave.save(db)
+                    }
+                } else {
+                    var toSave = remoteItem
+                    toSave.dirtyFlag = false
+                    try toSave.save(db)
+                }
+            }
+        }
+    }
 }
 
 
@@ -229,6 +265,24 @@ extension AppDatabase {
         try await write { db in
             try Expense.filter(ids.contains(Expense.Columns.id))
                 .updateAll(db, Expense.Columns.dirtyFlag.set(to: false))
+        }
+    }
+    
+    func upsertExpenses(_ expenses: [Expense]) async throws {
+        try await write { db in
+            for remoteExpense in expenses {
+                if let localExpense = try Expense.fetchOne(db, id: remoteExpense.id) {
+                    if remoteExpense.updatedAt > localExpense.updatedAt {
+                        var toSave = remoteExpense
+                        toSave.dirtyFlag = false
+                        try toSave.save(db)
+                    }
+                } else {
+                    var toSave = remoteExpense
+                    toSave.dirtyFlag = false
+                    try toSave.save(db)
+                }
+            }
         }
     }
     
