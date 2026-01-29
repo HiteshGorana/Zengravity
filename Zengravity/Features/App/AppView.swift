@@ -50,6 +50,7 @@ struct AppView: View {
         } detail: {
             if let tripStore = store.scope(state: \.selectedTrip, action: \.selectedTrip) {
                 ItineraryView(store: tripStore.scope(state: { $0 }, action: { .presented($0) }))
+                    .id(tripStore.state.tripId)
             } else {
 
 

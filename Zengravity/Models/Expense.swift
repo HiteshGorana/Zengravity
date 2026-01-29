@@ -54,6 +54,35 @@ struct Expense: Identifiable, Equatable, Sendable, Hashable, Codable {
         self.updatedAt = updatedAt
         self.dirtyFlag = dirtyFlag
     }
+
+    
+    // Manual Codable implementation to handle potential null dirty_flag from Supabase
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        tripId = try container.decode(UUID.self, forKey: .tripId)
+        amount = try container.decode(Decimal.self, forKey: .amount)
+        payerId = try container.decode(UUID.self, forKey: .payerId)
+        currencyCode = try container.decode(String.self, forKey: .currencyCode)
+        description = try container.decode(String.self, forKey: .description)
+        createdAt = try container.decode(Date.self, forKey: .createdAt)
+        updatedAt = try container.decode(Date.self, forKey: .updatedAt)
+        // Handle null/missing dirty_flag by defaulting to false (clean)
+        dirtyFlag = try container.decodeIfPresent(Bool.self, forKey: .dirtyFlag) ?? false
+    }
+    
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(tripId, forKey: .tripId)
+        try container.encode(amount, forKey: .amount)
+        try container.encode(payerId, forKey: .payerId)
+        try container.encode(currencyCode, forKey: .currencyCode)
+        try container.encode(description, forKey: .description)
+        try container.encode(createdAt, forKey: .createdAt)
+        try container.encode(updatedAt, forKey: .updatedAt)
+        try container.encode(dirtyFlag, forKey: .dirtyFlag)
+    }
 }
 
 extension Expense: FetchableRecord, PersistableRecord {

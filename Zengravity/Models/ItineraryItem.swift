@@ -60,6 +60,36 @@ struct ItineraryItem: Identifiable, Equatable, Sendable, Hashable, Codable {
         self.dirtyFlag = dirtyFlag
     }
     
+    // Manual Codable implementation to handle potential null dirty_flag from Supabase
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        tripId = try container.decode(UUID.self, forKey: .tripId)
+        startTime = try container.decode(Date.self, forKey: .startTime)
+        title = try container.decode(String.self, forKey: .title)
+        description = try container.decode(String.self, forKey: .description)
+        locationLat = try container.decodeIfPresent(Double.self, forKey: .locationLat)
+        locationLng = try container.decodeIfPresent(Double.self, forKey: .locationLng)
+        lastModifiedBy = try container.decodeIfPresent(UUID.self, forKey: .lastModifiedBy)
+        updatedAt = try container.decode(Date.self, forKey: .updatedAt)
+        // Handle null/missing dirty_flag by defaulting to false (clean)
+        dirtyFlag = try container.decodeIfPresent(Bool.self, forKey: .dirtyFlag) ?? false
+    }
+    
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(tripId, forKey: .tripId)
+        try container.encode(startTime, forKey: .startTime)
+        try container.encode(title, forKey: .title)
+        try container.encode(description, forKey: .description)
+        try container.encode(locationLat, forKey: .locationLat)
+        try container.encode(locationLng, forKey: .locationLng)
+        try container.encode(lastModifiedBy, forKey: .lastModifiedBy)
+        try container.encode(updatedAt, forKey: .updatedAt)
+        try container.encode(dirtyFlag, forKey: .dirtyFlag)
+    }
+    
     /// Creates a copy with updated timestamp and dirty flag set
     func withUpdatedTimestamp() -> ItineraryItem {
         var copy = self

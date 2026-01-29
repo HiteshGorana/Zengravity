@@ -123,6 +123,15 @@ struct AppFeature {
                 state.isLoading = false
                 state.trips = IdentifiedArray(uniqueElements: trips)
                 state.errorMessage = nil
+                
+                // If a trip is currently selected, refresh its items
+                if state.selectedTrip != nil {
+                     print("DEBUG: tripsLoaded - Selected Trip is active. Triggering refresh.")
+                     return .send(.selectedTrip(.presented(.refreshButtonTapped)))
+                } else {
+                     print("DEBUG: tripsLoaded - No trip selected.")
+                }
+                
                 return .none
                 
             case .tripsLoaded(.failure(let error)):

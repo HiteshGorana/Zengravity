@@ -40,6 +40,28 @@ struct Trip: Identifiable, Equatable, Sendable, Hashable, Codable {
         self.updatedAt = updatedAt
         self.dirtyFlag = dirtyFlag
     }
+    
+    // Manual Codable implementation to handle potential null dirty_flag from Supabase
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        title = try container.decode(String.self, forKey: .title)
+        inviteCode = try container.decode(String.self, forKey: .inviteCode)
+        createdAt = try container.decode(Date.self, forKey: .createdAt)
+        updatedAt = try container.decode(Date.self, forKey: .updatedAt)
+        // Handle null/missing dirty_flag by defaulting to false (clean)
+        dirtyFlag = try container.decodeIfPresent(Bool.self, forKey: .dirtyFlag) ?? false
+    }
+    
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(title, forKey: .title)
+        try container.encode(inviteCode, forKey: .inviteCode)
+        try container.encode(createdAt, forKey: .createdAt)
+        try container.encode(updatedAt, forKey: .updatedAt)
+        try container.encode(dirtyFlag, forKey: .dirtyFlag)
+    }
 }
 
 extension Trip: FetchableRecord, PersistableRecord {
