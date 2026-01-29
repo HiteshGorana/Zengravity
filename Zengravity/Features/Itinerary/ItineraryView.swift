@@ -14,35 +14,25 @@ struct ItineraryView: View {
     
     var body: some View {
         NavigationStack {
-            Group {
-                if store.isLoading && store.items.isEmpty {
-                    loadingView
-                } else if store.items.isEmpty {
-                    emptyStateView
-                } else {
-                    itemsList
+            VStack(spacing: 0) {
+                Picker("Tab", selection: $store.selectedTab.sending(\.view.tabChanged)) {
+                    ForEach(ItineraryFeature.Tab.allCases, id: \.self) { tab in
+                        Text(tab.rawValue).tag(tab)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .padding()
+                
+                switch store.selectedTab {
+                case .itinerary:
+                    itineraryContent
+                case .expenses:
+                    ExpenseView(store: store.scope(state: \.expenses, action: \.expenses))
+                case .vault:
+                    VaultView(store: store.scope(state: \.vault, action: \.vault))
                 }
             }
             .navigationTitle(store.tripTitle)
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        store.send(.addButtonTapped)
-                    } label: {
-                        Image(systemName: "plus.circle.fill")
-                            .font(.title2)
-                    }
-                }
-                
-                ToolbarItem(placement: .automatic) {
-                    Button {
-                        store.send(.refreshButtonTapped)
-                    } label: {
-                        Image(systemName: "arrow.clockwise")
-                    }
-                    .disabled(store.isLoading)
-                }
-            }
             .sheet(item: $store.scope(state: \.addItemSheet, action: \.addItemSheet)) { store in
                 AddItemSheet(store: store)
             }
@@ -60,17 +50,48 @@ struct ItineraryView: View {
             }
         }
         .onAppear {
-            store.send(.onAppear)
+            store.send(.view(.onAppear))
         }
         .zgBackground()
     }
     
     // MARK: - Subviews
     
+    private var itineraryContent: some View {
+        Group {
+            if store.isLoading && store.items.isEmpty {
+                loadingView
+            } else if store.items.isEmpty {
+                emptyStateView
+            } else {
+                itemsList
+            }
+        }
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    store.send(.view(.addButtonTapped))
+                } label: {
+                    Image(systemName: "plus.circle.fill")
+                        .font(.title2)
+                }
+            }
+            
+            ToolbarItem(placement: .automatic) {
+                Button {
+                    store.send(.view(.refreshButtonTapped))
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                }
+                .disabled(store.isLoading)
+            }
+        }
+    }
+    
     private var loadingView: some View {
         VStack(spacing: 16) {
             ProgressView()
-                .scaleEffect(1.5)
+            .scaleEffect(1.5)
             Text("Loading itinerary...")
                 .font(ZGFont.body)
                 .foregroundStyle(Color.zgTextSecondary)
@@ -89,7 +110,7 @@ struct ItineraryView: View {
                 .foregroundStyle(Color.zgTextSecondary)
         } actions: {
             Button {
-                store.send(.addButtonTapped)
+                store.send(.view(.addButtonTapped))
             } label: {
                 Text("Add Activity")
                     .font(ZGFont.headline)
@@ -107,9 +128,9 @@ struct ItineraryView: View {
                     ForEach(group.items) { item in
                         ItineraryItemRow(
                             item: item,
-                            onTap: { store.send(.itemTapped(item.id)) },
-                            onEdit: { store.send(.editButtonTapped(item.id)) },
-                            onDelete: { store.send(.deleteButtonTapped(item.id)) }
+                            onTap: { store.send(.view(.itemTapped(item.id))) },
+                            onEdit: { store.send(.view(.editButtonTapped(item.id))) },
+                            onDelete: { store.send(.view(.deleteButtonTapped(item.id))) }
                         )
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
@@ -130,7 +151,7 @@ struct ItineraryView: View {
         .scrollContentBackground(.hidden)
         .background(Color.zgBackground)
         .refreshable {
-            store.send(.refreshButtonTapped)
+            store.send(.view(.refreshButtonTapped))
         }
         .animation(Motion.smooth, value: store.items) // Animate list changes smoothly
     }

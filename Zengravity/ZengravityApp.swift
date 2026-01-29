@@ -25,7 +25,7 @@ struct ZengravityApp: App {
             // Add keyboard shortcuts
             CommandGroup(replacing: .newItem) {
                 Button("New Trip") {
-                    Self.store.send(.addTripButtonTapped)
+                    Self.store.send(.view(.addTripButtonTapped))
                 }
                 .keyboardShortcut("n", modifiers: .command)
             }

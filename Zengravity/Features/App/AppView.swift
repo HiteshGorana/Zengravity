@@ -28,7 +28,7 @@ struct AppView: View {
                 ToolbarItem(placement: .primaryAction) {
                     HStack(spacing: 12) {
                         Button {
-                            store.send(.syncData)
+                            store.send(.view(.syncButtonTapped))
                         } label: {
                             Image(systemName: "arrow.triangle.2.circlepath")
                                 .rotationEffect(.degrees(store.isSyncing ? 360 : 0))
@@ -38,7 +38,7 @@ struct AppView: View {
                         .help("Sync data with Supabase")
 
                         Button {
-                            store.send(.addTripButtonTapped)
+                            store.send(.view(.addTripButtonTapped))
                         } label: {
                             Image(systemName: "plus.circle.fill")
                                 .font(.title2)
@@ -49,8 +49,8 @@ struct AppView: View {
 
             }
         } detail: {
-            if let tripStore = store.scope(state: \.selectedTrip, action: \.selectedTrip) {
-                ItineraryView(store: tripStore.scope(state: { $0 }, action: { .presented($0) }))
+            if let tripStore = store.scope(state: \.selectedTrip, action: \.selectedTrip.presented) {
+                ItineraryView(store: tripStore)
                     .id(tripStore.state.tripId)
             } else {
 
@@ -63,7 +63,7 @@ struct AppView: View {
             }
         }
         .onAppear {
-            store.send(.onAppear)
+            store.send(.view(.onAppear))
         }
 
         .zgBackground() // Apply global void black background
@@ -84,7 +84,7 @@ struct AppView: View {
                             .foregroundStyle(Color.zgTextPrimary)
                         
                         Button("Unlock") {
-                            store.send(.checkBiometrics)
+                            store.send(.view(.checkBiometrics))
                         }
                         .font(ZGFont.headline)
                         .buttonStyle(.borderedProminent)
@@ -126,7 +126,7 @@ struct AppView: View {
                 .foregroundStyle(Color.zgTextSecondary)
         } actions: {
             Button {
-                store.send(.addTripButtonTapped)
+                store.send(.view(.addTripButtonTapped))
             } label: {
                 Text("Create Trip")
                     .font(ZGFont.headline)
@@ -142,7 +142,7 @@ struct AppView: View {
             get: { store.selectedTrip?.tripId },
             set: { id in
                 if let id {
-                    store.send(.tripTapped(id))
+                    store.send(.view(.tripTapped(id)))
                 }
             }
         )) {
@@ -153,14 +153,14 @@ struct AppView: View {
                     .listRowSeparator(.hidden)
                     .contextMenu {
                         Button(role: .destructive) {
-                            store.send(.deleteTripTapped(trip.id))
+                            store.send(.view(.deleteTripTapped(trip.id)))
                         } label: {
                             Label("Delete", systemImage: "trash")
                         }
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                         Button(role: .destructive) {
-                            store.send(.deleteTripTapped(trip.id))
+                            store.send(.view(.deleteTripTapped(trip.id)))
                         } label: {
                             Label("Delete", systemImage: "trash")
                         }
@@ -198,13 +198,13 @@ struct AddTripSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") {
-                        store.send(.addSheetCancelTapped)
+                        store.send(.view(.addSheetCancelTapped))
                     }
                 }
                 
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Create") {
-                        store.send(.addSheetConfirmTapped)
+                        store.send(.view(.addSheetConfirmTapped))
                     }
                     .disabled(store.newTripTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     .fontWeight(.semibold)

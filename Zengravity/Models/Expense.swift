@@ -21,6 +21,10 @@ struct Expense: Identifiable, Equatable, Sendable, Hashable, Codable {
     var dirtyFlag: Bool
     var deletedAt: Date?     // For soft deletion
     
+    // Splitting
+    var splitStrategy: SplitStrategy
+    var participantIds: [UUID]
+    
     enum CodingKeys: String, CodingKey {
         case id
         case tripId = "trip_id"
@@ -32,6 +36,8 @@ struct Expense: Identifiable, Equatable, Sendable, Hashable, Codable {
         case updatedAt = "updated_at"
         case dirtyFlag = "dirty_flag"
         case deletedAt = "deleted_at"
+        case splitStrategy = "split_strategy"
+        case participantIds = "participant_ids"
     }
 
     
@@ -45,7 +51,9 @@ struct Expense: Identifiable, Equatable, Sendable, Hashable, Codable {
         createdAt: Date = Date(),
         updatedAt: Date = Date(),
         dirtyFlag: Bool = true,
-        deletedAt: Date? = nil
+        deletedAt: Date? = nil,
+        splitStrategy: SplitStrategy = .equal,
+        participantIds: [UUID] = []
     ) {
         self.id = id
         self.tripId = tripId
@@ -57,6 +65,8 @@ struct Expense: Identifiable, Equatable, Sendable, Hashable, Codable {
         self.updatedAt = updatedAt
         self.dirtyFlag = dirtyFlag
         self.deletedAt = deletedAt
+        self.splitStrategy = splitStrategy
+        self.participantIds = participantIds
     }
 
     
@@ -74,6 +84,8 @@ struct Expense: Identifiable, Equatable, Sendable, Hashable, Codable {
         // Handle null/missing dirty_flag by defaulting to false (clean)
         dirtyFlag = try container.decodeIfPresent(Bool.self, forKey: .dirtyFlag) ?? false
         deletedAt = try container.decodeIfPresent(Date.self, forKey: .deletedAt)
+        splitStrategy = try container.decodeIfPresent(SplitStrategy.self, forKey: .splitStrategy) ?? .equal
+        participantIds = try container.decodeIfPresent([UUID].self, forKey: .participantIds) ?? []
     }
     
     func encode(to encoder: Encoder) throws {
@@ -88,6 +100,8 @@ struct Expense: Identifiable, Equatable, Sendable, Hashable, Codable {
         try container.encode(updatedAt, forKey: .updatedAt)
         try container.encode(dirtyFlag, forKey: .dirtyFlag)
         try container.encode(deletedAt, forKey: .deletedAt)
+        try container.encode(splitStrategy, forKey: .splitStrategy)
+        try container.encode(participantIds, forKey: .participantIds)
     }
 }
 
@@ -105,6 +119,8 @@ extension Expense: FetchableRecord, PersistableRecord {
         case updatedAt = "updated_at"
         case dirtyFlag = "dirty_flag"
         case deletedAt = "deleted_at"
+        case splitStrategy = "split_strategy"
+        case participantIds = "participant_ids"
     }
     
     init(row: Row) throws {
@@ -118,6 +134,20 @@ extension Expense: FetchableRecord, PersistableRecord {
         updatedAt = row[Columns.updatedAt]
         dirtyFlag = row[Columns.dirtyFlag]
         deletedAt = row[Columns.deletedAt]
+        
+        let strategyData: Data? = row[Columns.splitStrategy]
+        if let data = strategyData {
+            splitStrategy = try JSONDecoder().decode(SplitStrategy.self, from: data)
+        } else {
+            splitStrategy = .equal
+        }
+        
+        // Handling explicit JSON column decoding for participantIds
+        if let idsData: Data = row[Columns.participantIds] {
+             participantIds = try JSONDecoder().decode([UUID].self, from: idsData)
+        } else {
+             participantIds = []
+        }
     }
     
     func encode(to container: inout PersistenceContainer) throws {
@@ -131,5 +161,11 @@ extension Expense: FetchableRecord, PersistableRecord {
         container[Columns.updatedAt] = updatedAt
         container[Columns.dirtyFlag] = dirtyFlag
         container[Columns.deletedAt] = deletedAt
+        
+        let strategyData = try JSONEncoder().encode(splitStrategy)
+        container[Columns.splitStrategy] = strategyData
+        
+        let idsData = try JSONEncoder().encode(participantIds)
+        container[Columns.participantIds] = idsData
     }
 }

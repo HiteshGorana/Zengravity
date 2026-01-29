@@ -93,6 +93,16 @@ final class AppDatabase: Sendable {
                 t.add(column: "deleted_at", .datetime)
             }
         }
+        
+        migrator.registerMigration("v3_add_trip_members") { db in
+            try db.create(table: "trip_members") { t in
+                t.primaryKey("id", .text)
+                t.column("trip_id", .text).notNull().references("trips", onDelete: .cascade)
+                t.column("name", .text).notNull()
+                t.column("isCurrentUser", .boolean).notNull().defaults(to: false)
+                t.column("updated_at", .datetime).notNull()
+            }
+        }
 
         
         return migrator
@@ -331,6 +341,31 @@ extension AppDatabase {
                 .filter(Expense.Columns.tripId == tripId)
                 .select(Expense.Columns.amount))
             return amounts.reduce(Decimal(0), +)
+        }
+    }
+}
+
+
+// MARK: - AppDatabase Extension for Members
+
+extension AppDatabase {
+    func fetchTripMembers(tripId: UUID) async throws -> [TripMember] {
+        try await read { db in
+            try TripMember
+                .filter(TripMember.Columns.tripId == tripId)
+                .fetchAll(db)
+        }
+    }
+    
+    func saveTripMember(_ member: TripMember) async throws {
+        try await write { db in
+            try member.save(db)
+        }
+    }
+    
+    func deleteTripMember(id: UUID) async throws {
+        try await write { db in
+            try TripMember.deleteOne(db, id: id)
         }
     }
 }
