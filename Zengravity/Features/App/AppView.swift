@@ -65,7 +65,36 @@ struct AppView: View {
         .onAppear {
             store.send(.onAppear)
         }
+
         .zgBackground() // Apply global void black background
+        .overlay {
+            if store.isLocked {
+                ZStack {
+                    Rectangle()
+                        .fill(Color.zgBackground)
+                        .ignoresSafeArea()
+                    
+                    VStack(spacing: 20) {
+                        Image(systemName: "lock.fill")
+                            .font(.system(size: 60))
+                            .foregroundStyle(Color.zgAccent)
+                        
+                        Text("Zengravity Locked")
+                            .font(ZGFont.title)
+                            .foregroundStyle(Color.zgTextPrimary)
+                        
+                        Button("Unlock") {
+                            store.send(.checkBiometrics)
+                        }
+                        .font(ZGFont.headline)
+                        .buttonStyle(.borderedProminent)
+                        .tint(Color.zgAccent)
+                    }
+                }
+                .transition(.opacity.animation(Motion.snappy))
+                .zIndex(100)
+            }
+        }
         .sheet(isPresented: $store.isShowingAddSheet) {
             AddTripSheet(store: store)
         }

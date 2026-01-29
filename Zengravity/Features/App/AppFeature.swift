@@ -24,6 +24,7 @@ struct AppFeature {
         var isShowingAddSheet: Bool = false
         var newTripTitle: String = ""
         var isSyncing: Bool = false
+        var isLocked: Bool = true // Default to locked
     }
 
     
@@ -43,12 +44,15 @@ struct AppFeature {
         case tripDeleted(Result<UUID, ZengravityError>)
         case selectedTrip(PresentationAction<ItineraryFeature.Action>)
         case syncData
+        case unlockApp
+        case checkBiometrics
     }
     
     // MARK: - Dependencies
     
     @Dependency(\.databaseClient) var databaseClient
     @Dependency(\.syncService) var syncService
+    var biometricService = BiometricService()
 
     
     // MARK: - Reducer Body
@@ -63,15 +67,18 @@ struct AppFeature {
                 
             case .onAppear:
                 state.isLoading = true
-                return .run { send in
-                    await send(.syncData)
-                    do {
-                        let trips = try await databaseClient.fetchTrips()
-                        await send(.tripsLoaded(.success(trips)))
-                    } catch {
-                        await send(.tripsLoaded(.failure(ZengravityError(error.localizedDescription))))
+                return .merge(
+                    .send(.checkBiometrics),
+                    .run { send in
+                        await send(.syncData)
+                        do {
+                            let trips = try await databaseClient.fetchTrips()
+                            await send(.tripsLoaded(.success(trips)))
+                        } catch {
+                            await send(.tripsLoaded(.failure(ZengravityError(error.localizedDescription))))
+                        }
                     }
-                }
+                )
 
                 
             case .tripTapped(let id):
@@ -186,6 +193,17 @@ struct AppFeature {
                     await send(.binding(.set(\.isSyncing, false)))
                 }
 
+            case .checkBiometrics:
+                return .run { [biometricService] send in
+                    let success = await biometricService.authenticateUser()
+                    if success {
+                        await send(.unlockApp)
+                    }
+                }
+                
+            case .unlockApp:
+                state.isLocked = false
+                return .none
             }
 
         }
