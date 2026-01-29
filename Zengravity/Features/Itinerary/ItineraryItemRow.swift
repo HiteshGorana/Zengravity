@@ -25,58 +25,65 @@ struct ItineraryItemRow: View {
     }
     
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: 16) {
             // Time indicator
             VStack(alignment: .trailing, spacing: 2) {
                 Text(item.startTime, formatter: timeFormatter)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.primary)
+                    .font(ZGFont.caption)
+                    .foregroundStyle(Color.zgTextSecondary)
                 
                 if item.dirtyFlag {
-                    Image(systemName: "arrow.trianglehead.2.clockwise.rotate.90")
+                    Image(systemName: "arrow.triangle.2.circlepath")
                         .font(.caption2)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Color.zgSecondary)
                 }
             }
-            .frame(width: 60, alignment: .trailing)
+            .frame(width: 50, alignment: .trailing)
+            .padding(.top, 4)
             
             // Timeline indicator
-            VStack(spacing: 4) {
+            VStack(spacing: 0) {
                 Circle()
-                    .fill(timelineColor)
-                    .frame(width: 10, height: 10)
+                    .fill(Color.zgAccent)
+                    .frame(width: 8, height: 8)
+                
+                // Continuous line
                 Rectangle()
-                    .fill(timelineColor.opacity(0.3))
+                    .fill(Color.zgAccent.opacity(0.2))
                     .frame(width: 2)
             }
+            .padding(.top, 6)
             
-            // Content
-            VStack(alignment: .leading, spacing: 4) {
+            // Content Card
+            VStack(alignment: .leading, spacing: 8) {
                 Text(item.title)
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(.primary)
+                    .font(ZGFont.headline)
+                    .foregroundStyle(Color.zgTextPrimary)
                 
                 if !item.description.isEmpty {
                     Text(item.description)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
+                        .font(ZGFont.body)
+                        .foregroundStyle(Color.zgTextSecondary)
+                        .lineLimit(3)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 
                 if let lat = item.locationLat, let lng = item.locationLng {
                     HStack(spacing: 4) {
                         Image(systemName: "location.fill")
-                            .font(.caption)
+                            .font(.caption2)
                         Text(String(format: "%.4f, %.4f", lat, lng))
-                            .font(.caption)
+                            .font(ZGFont.caption)
                     }
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(Color.zgTextTertiary)
+                    .padding(.top, 4)
                 }
             }
-            
-            Spacer()
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .glassCard(cornerRadius: 12)
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, 0) // Remove default vertical padding to let line connect better
         .contentShape(Rectangle())
         .onTapGesture(perform: onTap)
         .contextMenu {
@@ -105,12 +112,12 @@ struct ItineraryItemRow: View {
             } label: {
                 Label("Edit", systemImage: "pencil")
             }
-            .tint(.blue)
+            .tint(Color.zgAccent)
         }
     }
     
     private var timelineColor: Color {
-        .accentColor
+        Color.zgAccent
     }
 }
 

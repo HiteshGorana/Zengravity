@@ -64,10 +64,13 @@ struct AppView: View {
         .onAppear {
             store.send(.onAppear)
         }
+        .zgBackground() // Apply global void black background
         .sheet(isPresented: $store.isShowingAddSheet) {
             AddTripSheet(store: store)
         }
     }
+    
+    // MARK: - Subviews
     
     // MARK: - Subviews
     
@@ -76,24 +79,32 @@ struct AppView: View {
             ProgressView()
                 .scaleEffect(1.5)
             Text("Loading trips...")
-                .foregroundStyle(.secondary)
+                .font(ZGFont.body)
+                .foregroundStyle(Color.zgTextSecondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.zgBackground)
     }
     
     private var emptyStateView: some View {
         ContentUnavailableView {
             Label("No Trips", systemImage: "airplane")
+                .foregroundStyle(Color.zgAccent)
         } description: {
             Text("Create your first trip to start planning your next adventure.")
+                .font(ZGFont.body)
+                .foregroundStyle(Color.zgTextSecondary)
         } actions: {
             Button {
                 store.send(.addTripButtonTapped)
             } label: {
                 Text("Create Trip")
+                    .font(ZGFont.headline)
             }
             .buttonStyle(.borderedProminent)
+            .tint(Color.zgAccent)
         }
+        .background(Color.zgBackground)
     }
     
     private var tripsList: some View {
@@ -108,6 +119,8 @@ struct AppView: View {
             ForEach(store.trips) { trip in
                 TripRow(trip: trip)
                     .tag(trip.id)
+                    .listRowBackground(Color.clear) // Ensure glass card stands out
+                    .listRowSeparator(.hidden)
                     .contextMenu {
                         Button(role: .destructive) {
                             store.send(.deleteTripTapped(trip.id))
@@ -125,6 +138,8 @@ struct AppView: View {
             }
         }
         .listStyle(.sidebar)
+        .scrollContentBackground(.hidden) // Allow custom background to show
+        .background(Color.zgBackground)
     }
 }
 
@@ -163,6 +178,7 @@ struct AddTripSheet: View {
                     }
                     .disabled(store.newTripTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     .fontWeight(.semibold)
+                    .tint(Color.zgAccent)
                 }
             }
             .onAppear {
@@ -185,22 +201,32 @@ struct TripRow: View {
     }
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 8) {
             Text(trip.title)
-                .font(.headline)
+                .font(ZGFont.title3)
+                .foregroundStyle(Color.zgTextPrimary)
             
             HStack(spacing: 8) {
-                Label(trip.inviteCode.uppercased(), systemImage: "ticket")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(.secondary)
+                Label(trip.inviteCode.uppercased(), systemImage: "ticket.fill")
+                    .font(ZGFont.caption)
+                    .foregroundStyle(Color.zgAccent)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color.zgAccent.opacity(0.1))
+                    .clipShape(Capsule())
                 
                 Spacer()
                 
                 Text(trip.createdAt, formatter: dateFormatter)
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .font(ZGFont.caption)
+                    .foregroundStyle(Color.zgTextTertiary)
             }
         }
+        .padding(12)
+        // Note: Glass effect is applied here, but in a List, it might be better to keep it subtle
+        // or apply it to the row content if the list style interferes.
+        // For sidebar, we'll stick to a clean look with the glass modifier.
+        .glassCard(cornerRadius: 12)
         .padding(.vertical, 4)
     }
 }

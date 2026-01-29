@@ -62,6 +62,7 @@ struct ItineraryView: View {
         .onAppear {
             store.send(.onAppear)
         }
+        .zgBackground()
     }
     
     // MARK: - Subviews
@@ -71,24 +72,32 @@ struct ItineraryView: View {
             ProgressView()
                 .scaleEffect(1.5)
             Text("Loading itinerary...")
-                .foregroundStyle(.secondary)
+                .font(ZGFont.body)
+                .foregroundStyle(Color.zgTextSecondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.zgBackground)
     }
     
     private var emptyStateView: some View {
         ContentUnavailableView {
             Label("No Activities", systemImage: "calendar.badge.plus")
+                .foregroundStyle(Color.zgAccent)
         } description: {
             Text("Add your first activity to start planning your trip.")
+                .font(ZGFont.body)
+                .foregroundStyle(Color.zgTextSecondary)
         } actions: {
             Button {
                 store.send(.addButtonTapped)
             } label: {
                 Text("Add Activity")
+                    .font(ZGFont.headline)
             }
             .buttonStyle(.borderedProminent)
+            .tint(Color.zgAccent)
         }
+        .background(Color.zgBackground)
     }
     
     private var itemsList: some View {
@@ -102,15 +111,23 @@ struct ItineraryView: View {
                             onEdit: { store.send(.editButtonTapped(item.id)) },
                             onDelete: { store.send(.deleteButtonTapped(item.id)) }
                         )
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                        .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 8, trailing: 16))
                     }
                 } header: {
                     Text(group.date, style: .date)
-                        .font(.headline)
+                        .font(ZGFont.title2)
+                        .foregroundStyle(Color.zgAccent)
                         .textCase(nil)
+                        .padding(.vertical, 8)
+                        .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
                 }
             }
         }
-        .listStyle(.inset)
+        .listStyle(.plain) // Use plain style for better control
+        .scrollContentBackground(.hidden)
+        .background(Color.zgBackground)
         .refreshable {
             store.send(.refreshButtonTapped)
         }

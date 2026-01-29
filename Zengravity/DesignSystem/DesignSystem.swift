@@ -1,0 +1,124 @@
+//
+//  DesignSystem.swift
+//  Zengravity
+//
+//  Created for the "Premium Travel App" aesthetic.
+//  Centralizes Colors, Fonts, and common UI modifiers.
+//
+
+import SwiftUI
+
+// MARK: - Colors
+
+extension Color {
+    /// The main background color for the app (Void Black).
+    static let zgBackground = Color(hex: "0A0A0A") // Deep void black
+    
+    /// The surface color for cards and floating elements (slightly lighter than background).
+    static let zgSurface = Color(hex: "1C1C1E")
+    
+    /// Primary Accent Color (Vibrant Purple/Indigo).
+    static let zgAccent = Color(hex: "5E5CE6")
+    
+    /// Secondary Accent (Soft Teal/Cyan for positive indicators).
+    static let zgSecondary = Color(hex: "64D2FF")
+    
+    /// Text Colors
+    static let zgTextPrimary = Color.white
+    static let zgTextSecondary = Color.white.opacity(0.7)
+    static let zgTextTertiary = Color.white.opacity(0.4)
+}
+
+// MARK: - Hex Initialization
+extension Color {
+    init(hex: String) {
+        let hex = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        var int: UInt64 = 0
+        Scanner(string: hex).scanHexInt64(&int)
+        let a, r, g, b: UInt64
+        switch hex.count {
+        case 3: // RGB (12-bit)
+            (a, r, g, b) = (255, (int >> 8) * 17, (int >> 4 & 0xF) * 17, (int & 0xF) * 17)
+        case 6: // RGB (24-bit)
+            (a, r, g, b) = (255, int >> 16, int >> 8 & 0xFF, int & 0xFF)
+        case 8: // ARGB (32-bit)
+            (a, r, g, b) = (int >> 24, int >> 16 & 0xFF, int >> 8 & 0xFF, int & 0xFF)
+        default:
+            (a, r, g, b) = (1, 1, 1, 0)
+        }
+        
+        self.init(
+            .sRGB,
+            red: Double(r) / 255,
+            green: Double(g) / 255,
+            blue: Double(b) / 255,
+            opacity: Double(a) / 255
+        )
+    }
+}
+
+// MARK: - Typography
+
+struct ZGFont {
+    /// Large title for page headers.
+    static let largeTitle = Font.system(.largeTitle, design: .rounded).weight(.bold)
+    
+    /// Title for section headers.
+    static let title = Font.system(.title, design: .rounded).weight(.semibold)
+    
+    /// Title 2 for card elements.
+    static let title2 = Font.system(.title2, design: .rounded).weight(.semibold)
+    
+    /// Title 3 for minor headers.
+    static let title3 = Font.system(.title3, design: .rounded).weight(.medium)
+    
+    /// Headline for prominent info.
+    static let headline = Font.system(.headline, design: .rounded).weight(.semibold)
+    
+    /// Body text for descriptions.
+    static let body = Font.system(.body, design: .rounded)
+    
+    /// Caption for metadata.
+    static let caption = Font.system(.caption, design: .rounded)
+}
+
+// MARK: - Modifiers
+
+struct GlassCardModifier: ViewModifier {
+    var cornerRadius: CGFloat
+    
+    func body(content: Content) -> some View {
+        content
+            .background(.regularMaterial) // Native macOS glass effect
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
+            .shadow(color: Color.black.opacity(0.2), radius: 10, x: 0, y: 5)
+            .overlay(
+                RoundedRectangle(cornerRadius: cornerRadius)
+                    .stroke(Color.white.opacity(0.1), lineWidth: 1)
+            )
+    }
+}
+
+extension View {
+    /// Applies a glassmorphism card style.
+    func glassCard(cornerRadius: CGFloat = 16) -> some View {
+        modifier(GlassCardModifier(cornerRadius: cornerRadius))
+    }
+    
+    /// Applies the standard app background.
+    func zgBackground() -> some View {
+        self.background(Color.zgBackground.ignoresSafeArea())
+    }
+    
+    /// Standard primary button style.
+    func primaryButtonStyle() -> some View {
+        self
+            .font(ZGFont.headline)
+            .foregroundStyle(.white)
+            .padding()
+            .frame(maxWidth: .infinity)
+            .background(Color.zgAccent)
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .shadow(color: Color.zgAccent.opacity(0.3), radius: 8, x: 0, y: 4)
+    }
+}

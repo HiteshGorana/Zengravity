@@ -86,6 +86,7 @@ struct AddItemSheet: View {
                     }
                     .disabled(!store.isValid)
                     .fontWeight(.semibold)
+                    .tint(Color.zgAccent)
                 }
             }
             .onAppear {
