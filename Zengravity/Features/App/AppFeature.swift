@@ -24,7 +24,7 @@ struct AppFeature {
         var isShowingAddSheet: Bool = false
         var newTripTitle: String = ""
         var isSyncing: Bool = false
-        var isLocked: Bool = true // Default to locked
+        var isLocked: Bool = false // Biometrics disabled
     }
 
     
@@ -67,18 +67,15 @@ struct AppFeature {
                 
             case .onAppear:
                 state.isLoading = true
-                return .merge(
-                    .send(.checkBiometrics),
-                    .run { send in
-                        await send(.syncData)
-                        do {
-                            let trips = try await databaseClient.fetchTrips()
-                            await send(.tripsLoaded(.success(trips)))
-                        } catch {
-                            await send(.tripsLoaded(.failure(ZengravityError(error.localizedDescription))))
-                        }
+                return .run { send in
+                    await send(.syncData)
+                    do {
+                        let trips = try await databaseClient.fetchTrips()
+                        await send(.tripsLoaded(.success(trips)))
+                    } catch {
+                        await send(.tripsLoaded(.failure(ZengravityError(error.localizedDescription))))
                     }
-                )
+                }
 
                 
             case .tripTapped(let id):
