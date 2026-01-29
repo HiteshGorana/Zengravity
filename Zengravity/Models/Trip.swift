@@ -14,6 +14,7 @@ struct Trip: Identifiable, Equatable, Sendable, Hashable, Codable {
     var createdAt: Date
     var updatedAt: Date      // LWW conflict resolution timestamp
     var dirtyFlag: Bool      // True if local changes need sync
+    var deletedAt: Date?     // For soft deletion
     
     enum CodingKeys: String, CodingKey {
         case id
@@ -22,6 +23,7 @@ struct Trip: Identifiable, Equatable, Sendable, Hashable, Codable {
         case createdAt = "created_at"
         case updatedAt = "updated_at"
         case dirtyFlag = "dirty_flag"
+        case deletedAt = "deleted_at"
     }
 
     
@@ -31,7 +33,8 @@ struct Trip: Identifiable, Equatable, Sendable, Hashable, Codable {
         inviteCode: String = UUID().uuidString.prefix(8).lowercased().description,
         createdAt: Date = Date(),
         updatedAt: Date = Date(),
-        dirtyFlag: Bool = true
+        dirtyFlag: Bool = true,
+        deletedAt: Date? = nil
     ) {
         self.id = id
         self.title = title
@@ -39,6 +42,7 @@ struct Trip: Identifiable, Equatable, Sendable, Hashable, Codable {
         self.createdAt = createdAt
         self.updatedAt = updatedAt
         self.dirtyFlag = dirtyFlag
+        self.deletedAt = deletedAt
     }
     
     // Manual Codable implementation to handle potential null dirty_flag from Supabase
@@ -51,6 +55,7 @@ struct Trip: Identifiable, Equatable, Sendable, Hashable, Codable {
         updatedAt = try container.decode(Date.self, forKey: .updatedAt)
         // Handle null/missing dirty_flag by defaulting to false (clean)
         dirtyFlag = try container.decodeIfPresent(Bool.self, forKey: .dirtyFlag) ?? false
+        deletedAt = try container.decodeIfPresent(Date.self, forKey: .deletedAt)
     }
     
     func encode(to encoder: Encoder) throws {
@@ -61,6 +66,7 @@ struct Trip: Identifiable, Equatable, Sendable, Hashable, Codable {
         try container.encode(createdAt, forKey: .createdAt)
         try container.encode(updatedAt, forKey: .updatedAt)
         try container.encode(dirtyFlag, forKey: .dirtyFlag)
+        try container.encode(deletedAt, forKey: .deletedAt)
     }
 }
 
@@ -74,6 +80,7 @@ extension Trip: FetchableRecord, PersistableRecord {
         case createdAt = "created_at"
         case updatedAt = "updated_at"
         case dirtyFlag = "dirty_flag"
+        case deletedAt = "deleted_at"
     }
     
     init(row: Row) throws {
@@ -83,6 +90,7 @@ extension Trip: FetchableRecord, PersistableRecord {
         createdAt = row[Columns.createdAt]
         updatedAt = row[Columns.updatedAt]
         dirtyFlag = row[Columns.dirtyFlag]
+        deletedAt = row[Columns.deletedAt]
     }
     
     func encode(to container: inout PersistenceContainer) throws {
@@ -92,5 +100,6 @@ extension Trip: FetchableRecord, PersistableRecord {
         container[Columns.createdAt] = createdAt
         container[Columns.updatedAt] = updatedAt
         container[Columns.dirtyFlag] = dirtyFlag
+        container[Columns.deletedAt] = deletedAt
     }
 }

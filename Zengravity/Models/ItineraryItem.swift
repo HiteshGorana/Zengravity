@@ -20,6 +20,7 @@ struct ItineraryItem: Identifiable, Equatable, Sendable, Hashable, Codable {
     // Sync tracking fields
     var updatedAt: Date      // LWW conflict resolution timestamp
     var dirtyFlag: Bool      // True if local changes need sync
+    var deletedAt: Date?     // For soft deletion
     
     enum CodingKeys: String, CodingKey {
         case id
@@ -32,6 +33,7 @@ struct ItineraryItem: Identifiable, Equatable, Sendable, Hashable, Codable {
         case lastModifiedBy = "last_modified_by"
         case updatedAt = "updated_at"
         case dirtyFlag = "dirty_flag"
+        case deletedAt = "deleted_at"
     }
 
     
@@ -46,7 +48,8 @@ struct ItineraryItem: Identifiable, Equatable, Sendable, Hashable, Codable {
         locationLng: Double? = nil,
         lastModifiedBy: UUID? = nil,
         updatedAt: Date = Date(),
-        dirtyFlag: Bool = true
+        dirtyFlag: Bool = true,
+        deletedAt: Date? = nil
     ) {
         self.id = id
         self.tripId = tripId
@@ -58,6 +61,7 @@ struct ItineraryItem: Identifiable, Equatable, Sendable, Hashable, Codable {
         self.lastModifiedBy = lastModifiedBy
         self.updatedAt = updatedAt
         self.dirtyFlag = dirtyFlag
+        self.deletedAt = deletedAt
     }
     
     // Manual Codable implementation to handle potential null dirty_flag from Supabase
@@ -74,6 +78,7 @@ struct ItineraryItem: Identifiable, Equatable, Sendable, Hashable, Codable {
         updatedAt = try container.decode(Date.self, forKey: .updatedAt)
         // Handle null/missing dirty_flag by defaulting to false (clean)
         dirtyFlag = try container.decodeIfPresent(Bool.self, forKey: .dirtyFlag) ?? false
+        deletedAt = try container.decodeIfPresent(Date.self, forKey: .deletedAt)
     }
     
     func encode(to encoder: Encoder) throws {
@@ -88,6 +93,7 @@ struct ItineraryItem: Identifiable, Equatable, Sendable, Hashable, Codable {
         try container.encode(lastModifiedBy, forKey: .lastModifiedBy)
         try container.encode(updatedAt, forKey: .updatedAt)
         try container.encode(dirtyFlag, forKey: .dirtyFlag)
+        try container.encode(deletedAt, forKey: .deletedAt)
     }
     
     /// Creates a copy with updated timestamp and dirty flag set
@@ -113,6 +119,7 @@ extension ItineraryItem: FetchableRecord, PersistableRecord {
         case lastModifiedBy = "last_modified_by"
         case updatedAt = "updated_at"
         case dirtyFlag = "dirty_flag"
+        case deletedAt = "deleted_at"
     }
     
     init(row: Row) throws {
@@ -126,6 +133,7 @@ extension ItineraryItem: FetchableRecord, PersistableRecord {
         lastModifiedBy = row[Columns.lastModifiedBy]
         updatedAt = row[Columns.updatedAt]
         dirtyFlag = row[Columns.dirtyFlag]
+        deletedAt = row[Columns.deletedAt]
     }
     
     func encode(to container: inout PersistenceContainer) throws {
@@ -139,5 +147,6 @@ extension ItineraryItem: FetchableRecord, PersistableRecord {
         container[Columns.lastModifiedBy] = lastModifiedBy
         container[Columns.updatedAt] = updatedAt
         container[Columns.dirtyFlag] = dirtyFlag
+        container[Columns.deletedAt] = deletedAt
     }
 }

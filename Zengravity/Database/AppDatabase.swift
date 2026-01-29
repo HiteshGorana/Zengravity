@@ -81,6 +81,18 @@ final class AppDatabase: Sendable {
                 t.column("dirty_flag", .boolean).notNull().defaults(to: true)
             }
         }
+        
+        migrator.registerMigration("v2_add_deleted_at") { db in
+            try db.alter(table: "trips") { t in
+                t.add(column: "deleted_at", .datetime)
+            }
+            try db.alter(table: "itinerary_items") { t in
+                t.add(column: "deleted_at", .datetime)
+            }
+            try db.alter(table: "expenses") { t in
+                t.add(column: "deleted_at", .datetime)
+            }
+        }
 
         
         return migrator
@@ -100,7 +112,9 @@ extension AppDatabase {
 extension AppDatabase {
     func fetchAllTrips() async throws -> [Trip] {
         try await read { db in
-            try Trip.order(Trip.Columns.createdAt.desc).fetchAll(db)
+            try Trip.filter(Trip.Columns.deletedAt == nil)
+                .order(Trip.Columns.createdAt.desc)
+                .fetchAll(db)
         }
     }
     
@@ -112,7 +126,18 @@ extension AppDatabase {
     
     func deleteTrip(id: UUID) async throws {
         try await write { db in
-            _ = try Trip.deleteOne(db, id: id)
+            if var trip = try Trip.fetchOne(db, id: id) {
+                trip.deletedAt = Date()
+                trip.dirtyFlag = true
+                try trip.update(db)
+                
+                // Also soft-delete cascade to items and expenses?
+                // For now, simpler to just soft-delete the parent, or we can cascadingly update children.
+                // Given we filter by tripId, deleting the trip implicitly hides children,
+                // but for sync correctness, children should probably stay as is until the parent deletion syncs?
+                // Actually, if we soft-delete the parent, queries for children usually filter by tripId.
+                // Let's stick to soft-deleting the Trip.
+            }
         }
     }
     
@@ -142,12 +167,15 @@ extension AppDatabase {
         try await write { db in
             for remoteTrip in trips {
                 if let localTrip = try Trip.fetchOne(db, id: remoteTrip.id) {
+                    // Update if remote is newer OR if remote is deleted (deleted usually wins)
+                    // But standard logic: check timestamp.
                     if remoteTrip.updatedAt > localTrip.updatedAt {
                         var toSave = remoteTrip
-                        toSave.dirtyFlag = false // Remote data is by definition synced
+                        toSave.dirtyFlag = false 
                         try toSave.save(db)
                     }
                 } else {
+                    // Start fresh
                     var toSave = remoteTrip
                     toSave.dirtyFlag = false
                     try toSave.save(db)
@@ -163,6 +191,7 @@ extension AppDatabase {
         try await read { db in
             try ItineraryItem
                 .filter(ItineraryItem.Columns.tripId == tripId)
+                .filter(ItineraryItem.Columns.deletedAt == nil)
                 .order(ItineraryItem.Columns.startTime)
                 .fetchAll(db)
         }
@@ -176,7 +205,11 @@ extension AppDatabase {
     
     func deleteItineraryItem(id: UUID) async throws {
         try await write { db in
-            _ = try ItineraryItem.deleteOne(db, id: id)
+            if var item = try ItineraryItem.fetchOne(db, id: id) {
+                item.deletedAt = Date()
+                item.dirtyFlag = true
+                try item.update(db)
+            }
         }
     }
     
@@ -229,6 +262,7 @@ extension AppDatabase {
         try await read { db in
             try Expense
                 .filter(Expense.Columns.tripId == tripId)
+                .filter(Expense.Columns.deletedAt == nil)
                 .order(Expense.Columns.createdAt.desc)
                 .fetchAll(db)
         }
@@ -242,7 +276,11 @@ extension AppDatabase {
     
     func deleteExpense(id: UUID) async throws {
         try await write { db in
-            _ = try Expense.deleteOne(db, id: id)
+            if var expense = try Expense.fetchOne(db, id: id) {
+                expense.deletedAt = Date()
+                expense.dirtyFlag = true
+                try expense.update(db)
+            }
         }
     }
     
