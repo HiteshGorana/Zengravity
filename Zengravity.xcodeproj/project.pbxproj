@@ -7,6 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B36986C42F2B7F37001EAEA9 /* Auth in Frameworks */ = {isa = PBXBuildFile; productRef = B36986C32F2B7F37001EAEA9 /* Auth */; };
+		B36986C62F2B7F37001EAEA9 /* Functions in Frameworks */ = {isa = PBXBuildFile; productRef = B36986C52F2B7F37001EAEA9 /* Functions */; };
+		B36986C82F2B7F37001EAEA9 /* PostgREST in Frameworks */ = {isa = PBXBuildFile; productRef = B36986C72F2B7F37001EAEA9 /* PostgREST */; };
+		B36986CA2F2B7F37001EAEA9 /* Realtime in Frameworks */ = {isa = PBXBuildFile; productRef = B36986C92F2B7F37001EAEA9 /* Realtime */; };
+		B36986CC2F2B7F37001EAEA9 /* Storage in Frameworks */ = {isa = PBXBuildFile; productRef = B36986CB2F2B7F37001EAEA9 /* Storage */; };
+		B36986CE2F2B7F37001EAEA9 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = B36986CD2F2B7F37001EAEA9 /* Supabase */; };
 		B38A81CC2F2B7996009F22C9 /* ComposableArchitecture in Frameworks */ = {isa = PBXBuildFile; productRef = B3502CB02F2B700000DD3120 /* ComposableArchitecture */; };
 		B38A81CD2F2B7996009F22C9 /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = B3502CB12F2B700000DD3120 /* GRDB */; };
 		B38A81CE2F2B7996009F22C9 /* ComposableArchitecture in Frameworks */ = {isa = PBXBuildFile; productRef = B3502CB22F2B700000DD3120 /* ComposableArchitecture */; };
@@ -60,6 +66,12 @@
 			files = (
 				B38A81CD2F2B7996009F22C9 /* GRDB in Frameworks */,
 				B38A81CC2F2B7996009F22C9 /* ComposableArchitecture in Frameworks */,
+				B36986CC2F2B7F37001EAEA9 /* Storage in Frameworks */,
+				B36986C62F2B7F37001EAEA9 /* Functions in Frameworks */,
+				B36986CE2F2B7F37001EAEA9 /* Supabase in Frameworks */,
+				B36986CA2F2B7F37001EAEA9 /* Realtime in Frameworks */,
+				B36986C42F2B7F37001EAEA9 /* Auth in Frameworks */,
+				B36986C82F2B7F37001EAEA9 /* PostgREST in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -123,6 +135,12 @@
 			packageProductDependencies = (
 				B3502CB02F2B700000DD3120 /* ComposableArchitecture */,
 				B3502CB12F2B700000DD3120 /* GRDB */,
+				B36986C32F2B7F37001EAEA9 /* Auth */,
+				B36986C52F2B7F37001EAEA9 /* Functions */,
+				B36986C72F2B7F37001EAEA9 /* PostgREST */,
+				B36986C92F2B7F37001EAEA9 /* Realtime */,
+				B36986CB2F2B7F37001EAEA9 /* Storage */,
+				B36986CD2F2B7F37001EAEA9 /* Supabase */,
 			);
 			productName = Zengravity;
 			productReference = B3502C7E2F2B6F6A00DD3120 /* Zengravity.app */;
@@ -210,6 +228,7 @@
 			packageReferences = (
 				B3502CAE2F2B700000DD3120 /* XCRemoteSwiftPackageReference "swift-composable-architecture" */,
 				B3502CAF2F2B700000DD3120 /* XCRemoteSwiftPackageReference "GRDB" */,
+				B36986C22F2B7F37001EAEA9 /* XCRemoteSwiftPackageReference "supabase-swift" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = B3502C7F2F2B6F6A00DD3120 /* Products */;
@@ -607,6 +626,14 @@
 				minimumVersion = 7.0.0;
 			};
 		};
+		B36986C22F2B7F37001EAEA9 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase-community/supabase-swift.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.5.1;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -624,6 +651,36 @@
 			isa = XCSwiftPackageProductDependency;
 			package = B3502CAE2F2B700000DD3120 /* XCRemoteSwiftPackageReference "swift-composable-architecture" */;
 			productName = ComposableArchitecture;
+		};
+		B36986C32F2B7F37001EAEA9 /* Auth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B36986C22F2B7F37001EAEA9 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Auth;
+		};
+		B36986C52F2B7F37001EAEA9 /* Functions */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B36986C22F2B7F37001EAEA9 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Functions;
+		};
+		B36986C72F2B7F37001EAEA9 /* PostgREST */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B36986C22F2B7F37001EAEA9 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = PostgREST;
+		};
+		B36986C92F2B7F37001EAEA9 /* Realtime */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B36986C22F2B7F37001EAEA9 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Realtime;
+		};
+		B36986CB2F2B7F37001EAEA9 /* Storage */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B36986C22F2B7F37001EAEA9 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Storage;
+		};
+		B36986CD2F2B7F37001EAEA9 /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B36986C22F2B7F37001EAEA9 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

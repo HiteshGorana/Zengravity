@@ -26,13 +26,26 @@ struct AppView: View {
             .navigationTitle("My Trips")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        store.send(.addTripButtonTapped)
-                    } label: {
-                        Image(systemName: "plus.circle.fill")
-                            .font(.title2)
+                    HStack(spacing: 12) {
+                        Button {
+                            store.send(.syncData)
+                        } label: {
+                            Image(systemName: "arrow.triangle.2.circlepath")
+                                .rotationEffect(.degrees(store.isSyncing ? 360 : 0))
+                                .animation(store.isSyncing ? .linear(duration: 1).repeatForever(autoreverses: false) : .default, value: store.isSyncing)
+                        }
+                        .disabled(store.isSyncing)
+                        .help("Sync data with Supabase")
+
+                        Button {
+                            store.send(.addTripButtonTapped)
+                        } label: {
+                            Image(systemName: "plus.circle.fill")
+                                .font(.title2)
+                        }
                     }
                 }
+
             }
         } detail: {
             if let tripStore = store.scope(state: \.selectedTrip, action: \.selectedTrip) {

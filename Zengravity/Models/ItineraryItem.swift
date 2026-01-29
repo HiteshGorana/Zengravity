@@ -7,7 +7,7 @@ import Foundation
 import GRDB
 
 /// Represents an activity or event in a trip's itinerary.
-struct ItineraryItem: Identifiable, Equatable, Sendable, Hashable {
+struct ItineraryItem: Identifiable, Equatable, Sendable, Hashable, Codable {
     var id: UUID
     var tripId: UUID
     var startTime: Date
@@ -21,7 +21,22 @@ struct ItineraryItem: Identifiable, Equatable, Sendable, Hashable {
     var updatedAt: Date      // LWW conflict resolution timestamp
     var dirtyFlag: Bool      // True if local changes need sync
     
+    enum CodingKeys: String, CodingKey {
+        case id
+        case tripId = "trip_id"
+        case startTime = "start_time"
+        case title
+        case description
+        case locationLat = "location_lat"
+        case locationLng = "location_lng"
+        case lastModifiedBy = "last_modified_by"
+        case updatedAt = "updated_at"
+        case dirtyFlag = "dirty_flag"
+    }
+
+    
     init(
+
         id: UUID = UUID(),
         tripId: UUID,
         startTime: Date,

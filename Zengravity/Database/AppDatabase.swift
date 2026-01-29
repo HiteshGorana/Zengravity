@@ -52,6 +52,8 @@ final class AppDatabase: Sendable {
                 t.column("title", .text).notNull()
                 t.column("invite_code", .text).notNull().unique()
                 t.column("created_at", .datetime).notNull()
+                t.column("updated_at", .datetime).notNull()
+                t.column("dirty_flag", .boolean).notNull().defaults(to: true)
             }
             
             try db.create(table: "itinerary_items") { t in
@@ -75,9 +77,11 @@ final class AppDatabase: Sendable {
                 t.column("currency_code", .text).notNull().defaults(to: "USD")
                 t.column("description", .text).notNull().defaults(to: "")
                 t.column("created_at", .datetime).notNull()
+                t.column("updated_at", .datetime).notNull()
                 t.column("dirty_flag", .boolean).notNull().defaults(to: true)
             }
         }
+
         
         return migrator
     }
@@ -111,6 +115,21 @@ extension AppDatabase {
             _ = try Trip.deleteOne(db, id: id)
         }
     }
+    
+    func fetchDirtyTrips() async throws -> [Trip] {
+        try await read { db in
+            try Trip.filter(Trip.Columns.dirtyFlag == true).fetchAll(db)
+        }
+    }
+    
+    func markTripAsSynced(id: UUID) async throws {
+        try await write { db in
+            if var trip = try Trip.fetchOne(db, id: id) {
+                trip.dirtyFlag = false
+                try trip.update(db)
+            }
+        }
+    }
 }
 
 extension AppDatabase {
@@ -142,6 +161,15 @@ extension AppDatabase {
                 .fetchAll(db)
         }
     }
+    
+    func markItineraryItemAsSynced(id: UUID) async throws {
+        try await write { db in
+            if var item = try ItineraryItem.fetchOne(db, id: id) {
+                item.dirtyFlag = false
+                try item.update(db)
+            }
+        }
+    }
 }
 
 extension AppDatabase {
@@ -166,6 +194,21 @@ extension AppDatabase {
         }
     }
     
+    func fetchDirtyExpenses() async throws -> [Expense] {
+        try await read { db in
+            try Expense.filter(Expense.Columns.dirtyFlag == true).fetchAll(db)
+        }
+    }
+    
+    func markExpenseAsSynced(id: UUID) async throws {
+        try await write { db in
+            if var expense = try Expense.fetchOne(db, id: id) {
+                expense.dirtyFlag = false
+                try expense.update(db)
+            }
+        }
+    }
+    
     func totalExpenses(tripId: UUID) async throws -> Decimal {
         try await read { db in
             let amounts = try Decimal.fetchAll(db, Expense
@@ -175,3 +218,4 @@ extension AppDatabase {
         }
     }
 }
+

@@ -7,7 +7,7 @@ import Foundation
 import GRDB
 
 /// Represents a travel expense for splitting among trip members.
-struct Expense: Identifiable, Equatable, Sendable, Hashable {
+struct Expense: Identifiable, Equatable, Sendable, Hashable, Codable {
     var id: UUID
     var tripId: UUID
     var amount: Decimal
@@ -15,9 +15,23 @@ struct Expense: Identifiable, Equatable, Sendable, Hashable {
     var currencyCode: String  // ISO 4217 (e.g., "USD", "EUR", "INR")
     var description: String
     var createdAt: Date
+    var updatedAt: Date
     
     // Sync tracking
     var dirtyFlag: Bool
+    
+    enum CodingKeys: String, CodingKey {
+        case id
+        case tripId = "trip_id"
+        case amount
+        case payerId = "payer_id"
+        case currencyCode = "currency_code"
+        case description
+        case createdAt = "created_at"
+        case updatedAt = "updated_at"
+        case dirtyFlag = "dirty_flag"
+    }
+
     
     init(
         id: UUID = UUID(),
@@ -27,6 +41,7 @@ struct Expense: Identifiable, Equatable, Sendable, Hashable {
         currencyCode: String = "USD",
         description: String = "",
         createdAt: Date = Date(),
+        updatedAt: Date = Date(),
         dirtyFlag: Bool = true
     ) {
         self.id = id
@@ -36,6 +51,7 @@ struct Expense: Identifiable, Equatable, Sendable, Hashable {
         self.currencyCode = currencyCode
         self.description = description
         self.createdAt = createdAt
+        self.updatedAt = updatedAt
         self.dirtyFlag = dirtyFlag
     }
 }
@@ -51,6 +67,7 @@ extension Expense: FetchableRecord, PersistableRecord {
         case currencyCode = "currency_code"
         case description
         case createdAt = "created_at"
+        case updatedAt = "updated_at"
         case dirtyFlag = "dirty_flag"
     }
     
@@ -62,6 +79,7 @@ extension Expense: FetchableRecord, PersistableRecord {
         currencyCode = row[Columns.currencyCode]
         description = row[Columns.description]
         createdAt = row[Columns.createdAt]
+        updatedAt = row[Columns.updatedAt]
         dirtyFlag = row[Columns.dirtyFlag]
     }
     
@@ -73,6 +91,7 @@ extension Expense: FetchableRecord, PersistableRecord {
         container[Columns.currencyCode] = currencyCode
         container[Columns.description] = description
         container[Columns.createdAt] = createdAt
+        container[Columns.updatedAt] = updatedAt
         container[Columns.dirtyFlag] = dirtyFlag
     }
 }

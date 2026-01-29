@@ -21,7 +21,9 @@ struct AppFeature {
         @Presents var selectedTrip: ItineraryFeature.State?
         var isShowingAddSheet: Bool = false
         var newTripTitle: String = ""
+        var isSyncing: Bool = false
     }
+
     
     // MARK: - Actions
     
@@ -38,11 +40,14 @@ struct AppFeature {
         case tripSaved(Result<Trip, ZengravityError>)
         case tripDeleted(Result<UUID, ZengravityError>)
         case selectedTrip(PresentationAction<ItineraryFeature.Action>)
+        case syncData
     }
     
     // MARK: - Dependencies
     
     @Dependency(\.databaseClient) var databaseClient
+    @Dependency(\.syncService) var syncService
+
     
     // MARK: - Reducer Body
     
@@ -57,6 +62,7 @@ struct AppFeature {
             case .onAppear:
                 state.isLoading = true
                 return .run { send in
+                    await send(.syncData)
                     do {
                         let trips = try await databaseClient.fetchTrips()
                         await send(.tripsLoaded(.success(trips)))
@@ -64,6 +70,7 @@ struct AppFeature {
                         await send(.tripsLoaded(.failure(ZengravityError(error.localizedDescription))))
                     }
                 }
+
                 
             case .tripTapped(let id):
                 if let trip = state.trips[id: id] {
@@ -121,9 +128,9 @@ struct AppFeature {
                 state.errorMessage = error.message
                 return .none
                 
-            case .tripSaved(.success(let trip)):
-                // No-op, already added optimistically OR handled here if needed
-                return .none
+            case .tripSaved(.success):
+                return .send(.syncData)
+
                 
             case .tripSaved(.failure(let error)):
                 state.errorMessage = "Failed to save trip: \(error.message)"
@@ -140,10 +147,27 @@ struct AppFeature {
                 state.selectedTrip = nil
                 return .none
                 
+            case .selectedTrip(.presented(.itemSaved(.success))):
+                return .send(.syncData)
+                
             case .selectedTrip:
                 return .none
+
+                
+            case .syncData:
+                state.isSyncing = true
+                return .run { send in
+                    do {
+                        try await syncService.pushLocalChanges()
+                    } catch {
+                        print("Sync failed: \(error)")
+                    }
+                    await send(.binding(.set(\.isSyncing, false)))
+                }
             }
+
         }
+
         .ifLet(\.$selectedTrip, action: \.selectedTrip) {
             ItineraryFeature()
         }
