@@ -27,6 +27,65 @@ extension Color {
     static let zgTextPrimary = Color.white
     static let zgTextSecondary = Color.white.opacity(0.7)
     static let zgTextTertiary = Color.white.opacity(0.4)
+    /// Semantic Colors
+    static let zgSuccess = Color(hex: "34C759") // Green
+    static let zgError = Color(hex: "FF3B30")   // Red
+    static let zgWarning = Color(hex: "FFCC00") // Yellow
+}
+
+// MARK: - Hex Initialization
+// (Extensions moved to bottom or kept in place if separate)
+
+// MARK: - Typography
+// (ZGFont is separate)
+
+// MARK: - Modifiers
+
+// ... GlassCardModifier ...
+
+extension View {
+    /// Secondary button style (bordered/glass).
+    func secondaryButtonStyle() -> some View {
+        self
+            .font(ZGFont.headline)
+            .foregroundStyle(Color.zgTextPrimary)
+            .padding()
+            .frame(maxWidth: .infinity)
+            .background(.regularMaterial)
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(Color.white.opacity(0.1), lineWidth: 1)
+            )
+    }
+}
+
+// MARK: - Animation Extensions
+
+extension Animation {
+    static var zgSpring: Animation {
+        .spring(response: 0.4, dampingFraction: 0.7)
+    }
+    
+    static var zgEaseOut: Animation {
+        .easeOut(duration: 0.2)
+    }
+}
+
+struct ListItemStyle: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(16)
+            .glassCard(cornerRadius: 16)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 6)
+    }
+}
+
+extension View {
+    func listItemStyle() -> some View {
+        modifier(ListItemStyle())
+    }
 }
 
 // MARK: - Hex Initialization

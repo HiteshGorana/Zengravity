@@ -122,38 +122,51 @@ struct ItineraryView: View {
     }
     
     private var itemsList: some View {
-        List {
-            ForEach(groupedByDay, id: \.date) { group in
-                Section {
-                    ForEach(group.items) { item in
-                        ItineraryItemRow(
-                            item: item,
-                            onTap: { store.send(.view(.itemTapped(item.id))) },
-                            onEdit: { store.send(.view(.editButtonTapped(item.id))) },
-                            onDelete: { store.send(.view(.deleteButtonTapped(item.id))) }
-                        )
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-                        .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 8, trailing: 16))
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
+        ScrollView {
+            LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
+                ForEach(groupedByDay, id: \.date) { group in
+                    Section {
+                        ForEach(group.items) { item in
+                            ItineraryItemRow(
+                                item: item,
+                                onTap: { store.send(.view(.itemTapped(item.id))) },
+                                onEdit: { store.send(.view(.editButtonTapped(item.id))) },
+                                onDelete: { store.send(.view(.deleteButtonTapped(item.id))) }
+                            )
+                            .padding(.horizontal, 16)
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                        }
+                    } header: {
+                        dateHeader(for: group.date)
                     }
-                } header: {
-                    Text(group.date, style: .date)
-                        .font(ZGFont.title2)
-                        .foregroundStyle(Color.zgAccent)
-                        .textCase(nil)
-                        .padding(.vertical, 8)
-                        .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
                 }
             }
+            .padding(.bottom, 40)
         }
-        .listStyle(.plain) // Use plain style for better control
         .scrollContentBackground(.hidden)
         .background(Color.zgBackground)
         .refreshable {
             store.send(.view(.refreshButtonTapped))
         }
-        .animation(Motion.smooth, value: store.items) // Animate list changes smoothly
+        .animation(Motion.smooth, value: store.items)
+    }
+    
+    private func dateHeader(for date: Date) -> some View {
+        HStack {
+            Text(date, style: .date)
+                .font(ZGFont.title2)
+                .foregroundStyle(Color.zgAccent)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .background(.ultraThinMaterial)
+                .clipShape(Capsule())
+                .shadow(color: Color.black.opacity(0.1), radius: 4, x: 0, y: 2)
+            
+            Spacer()
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(Color.zgBackground.opacity(0.95))
     }
     
     // MARK: - Grouping
