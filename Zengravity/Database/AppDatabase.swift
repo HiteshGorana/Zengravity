@@ -130,7 +130,15 @@ extension AppDatabase {
             }
         }
     }
+    
+    func markTripsAsSynced(ids: [UUID]) async throws {
+        try await write { db in
+            try Trip.filter(ids.contains(Trip.Columns.id))
+                .updateAll(db, Trip.Columns.dirtyFlag.set(to: false))
+        }
+    }
 }
+
 
 extension AppDatabase {
     func fetchItineraryItems(tripId: UUID) async throws -> [ItineraryItem] {
@@ -170,7 +178,15 @@ extension AppDatabase {
             }
         }
     }
+    
+    func markItineraryItemsAsSynced(ids: [UUID]) async throws {
+        try await write { db in
+            try ItineraryItem.filter(ids.contains(ItineraryItem.Columns.id))
+                .updateAll(db, ItineraryItem.Columns.dirtyFlag.set(to: false))
+        }
+    }
 }
+
 
 extension AppDatabase {
     func fetchExpenses(tripId: UUID) async throws -> [Expense] {
@@ -209,7 +225,15 @@ extension AppDatabase {
         }
     }
     
+    func markExpensesAsSynced(ids: [UUID]) async throws {
+        try await write { db in
+            try Expense.filter(ids.contains(Expense.Columns.id))
+                .updateAll(db, Expense.Columns.dirtyFlag.set(to: false))
+        }
+    }
+    
     func totalExpenses(tripId: UUID) async throws -> Decimal {
+
         try await read { db in
             let amounts = try Decimal.fetchAll(db, Expense
                 .filter(Expense.Columns.tripId == tripId)

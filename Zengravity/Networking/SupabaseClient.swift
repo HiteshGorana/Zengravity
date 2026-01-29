@@ -14,5 +14,12 @@ enum SupabaseKey {
 
 let supabase = SupabaseClient(
     supabaseURL: SupabaseKey.url,
-    supabaseKey: SupabaseKey.anonKey
+    supabaseKey: SupabaseKey.anonKey,
+    options: SupabaseClientOptions(
+        auth: .init(
+            emitLocalSessionAsInitialSession: true
+        )
+    )
 )
+
+

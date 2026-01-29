@@ -7,6 +7,8 @@
 
 import ComposableArchitecture
 import Foundation
+import Supabase
+
 
 /// Root feature composing all child features with navigation.
 @Reducer
@@ -155,15 +157,23 @@ struct AppFeature {
 
                 
             case .syncData:
+                guard !state.isSyncing else { return .none }
                 state.isSyncing = true
                 return .run { send in
                     do {
                         try await syncService.pushLocalChanges()
                     } catch {
-                        print("Sync failed: \(error)")
+                        // Use a more robust logging format to avoid console render issues
+                        if let pgError = error as? PostgrestError {
+                            print("Sync failed (Postgrest): \(pgError.message) - \(pgError.detail ?? "no detail")")
+                        } else {
+                            print("Sync failed: \(error.localizedDescription)")
+                        }
                     }
+
                     await send(.binding(.set(\.isSyncing, false)))
                 }
+
             }
 
         }
