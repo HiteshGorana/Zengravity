@@ -1,0 +1,122 @@
+//
+//  DatabaseClient.swift
+//  Zengravity
+//
+//  TCA-compatible dependency client for database operations.
+//
+
+import Foundation
+import Dependencies
+import DependenciesMacros
+
+/// A dependency client for all database operations.
+///
+/// Following TCA best practices:
+/// - UI components NEVER read from the DB directly
+/// - All database access goes through this client
+/// - Provides `liveValue` for production and `previewValue` for SwiftUI previews
+@DependencyClient
+struct DatabaseClient: Sendable {
+    // MARK: - Trip Operations
+    
+    var fetchTrips: @Sendable () async throws -> [Trip] = { [] }
+    var saveTrip: @Sendable (Trip) async throws -> Void
+    var deleteTrip: @Sendable (UUID) async throws -> Void
+    
+    // MARK: - Itinerary Item Operations
+    
+    var fetchItineraryItems: @Sendable (UUID) async throws -> [ItineraryItem] = { _ in [] }
+    var saveItineraryItem: @Sendable (ItineraryItem) async throws -> Void
+    var deleteItineraryItem: @Sendable (UUID) async throws -> Void
+    var fetchDirtyItineraryItems: @Sendable () async throws -> [ItineraryItem] = { [] }
+    
+    // MARK: - Expense Operations
+    
+    var fetchExpenses: @Sendable (UUID) async throws -> [Expense] = { _ in [] }
+    var saveExpense: @Sendable (Expense) async throws -> Void
+    var deleteExpense: @Sendable (UUID) async throws -> Void
+    var totalExpenses: @Sendable (UUID) async throws -> Decimal = { _ in .zero }
+}
+
+// MARK: - Dependency Key
+
+extension DatabaseClient: DependencyKey {
+    /// Live implementation connecting to real GRDB instance
+    static var liveValue: DatabaseClient {
+        let database = AppDatabase.shared
+        
+        return DatabaseClient(
+            fetchTrips: { try await database.fetchAllTrips() },
+            saveTrip: { try await database.saveTrip($0) },
+            deleteTrip: { try await database.deleteTrip(id: $0) },
+            fetchItineraryItems: { try await database.fetchItineraryItems(tripId: $0) },
+            saveItineraryItem: { try await database.saveItineraryItem($0) },
+            deleteItineraryItem: { try await database.deleteItineraryItem(id: $0) },
+            fetchDirtyItineraryItems: { try await database.fetchDirtyItineraryItems() },
+            fetchExpenses: { try await database.fetchExpenses(tripId: $0) },
+            saveExpense: { try await database.saveExpense($0) },
+            deleteExpense: { try await database.deleteExpense(id: $0) },
+            totalExpenses: { try await database.totalExpenses(tripId: $0) }
+        )
+    }
+    
+    /// Preview implementation with in-memory mock data
+    static var previewValue: DatabaseClient {
+        let mockTrips: [Trip] = [
+            Trip(title: "Japan Adventure 2026"),
+            Trip(title: "Europe Road Trip"),
+            Trip(title: "Weekend in Goa")
+        ]
+        
+        let mockItems: [ItineraryItem] = [
+            ItineraryItem(
+                tripId: mockTrips[0].id,
+                startTime: Date(),
+                title: "Arrive at Narita Airport",
+                description: "Flight JL7, Terminal 2"
+            ),
+            ItineraryItem(
+                tripId: mockTrips[0].id,
+                startTime: Date().addingTimeInterval(3600 * 3),
+                title: "Check in at Hotel",
+                description: "Park Hyatt Tokyo"
+            ),
+            ItineraryItem(
+                tripId: mockTrips[0].id,
+                startTime: Date().addingTimeInterval(3600 * 6),
+                title: "Dinner at Sushi Dai",
+                description: "Tsukiji Fish Market"
+            )
+        ]
+        
+        return DatabaseClient(
+            fetchTrips: { mockTrips },
+            saveTrip: { _ in },
+            deleteTrip: { _ in },
+            fetchItineraryItems: { tripId in
+                mockItems.filter { $0.tripId == tripId }
+            },
+            saveItineraryItem: { _ in },
+            deleteItineraryItem: { _ in },
+            fetchDirtyItineraryItems: { [] },
+            fetchExpenses: { _ in [] },
+            saveExpense: { _ in },
+            deleteExpense: { _ in },
+            totalExpenses: { _ in Decimal(150.50) }
+        )
+    }
+    
+    /// Test implementation that fails for unimplemented operations
+    static var testValue: DatabaseClient {
+        DatabaseClient()
+    }
+}
+
+// MARK: - Dependency Values Extension
+
+extension DependencyValues {
+    var databaseClient: DatabaseClient {
+        get { self[DatabaseClient.self] }
+        set { self[DatabaseClient.self] = newValue }
+    }
+}

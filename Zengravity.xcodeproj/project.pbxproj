@@ -6,6 +6,12 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		B38A81CC2F2B7996009F22C9 /* ComposableArchitecture in Frameworks */ = {isa = PBXBuildFile; productRef = B3502CB02F2B700000DD3120 /* ComposableArchitecture */; };
+		B38A81CD2F2B7996009F22C9 /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = B3502CB12F2B700000DD3120 /* GRDB */; };
+		B38A81CE2F2B7996009F22C9 /* ComposableArchitecture in Frameworks */ = {isa = PBXBuildFile; productRef = B3502CB22F2B700000DD3120 /* ComposableArchitecture */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		B3502C8C2F2B6F6C00DD3120 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -52,6 +58,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B38A81CD2F2B7996009F22C9 /* GRDB in Frameworks */,
+				B38A81CC2F2B7996009F22C9 /* ComposableArchitecture in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -59,6 +67,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B38A81CE2F2B7996009F22C9 /* ComposableArchitecture in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -112,6 +121,8 @@
 			);
 			name = Zengravity;
 			packageProductDependencies = (
+				B3502CB02F2B700000DD3120 /* ComposableArchitecture */,
+				B3502CB12F2B700000DD3120 /* GRDB */,
 			);
 			productName = Zengravity;
 			productReference = B3502C7E2F2B6F6A00DD3120 /* Zengravity.app */;
@@ -135,6 +146,7 @@
 			);
 			name = ZengravityTests;
 			packageProductDependencies = (
+				B3502CB22F2B700000DD3120 /* ComposableArchitecture */,
 			);
 			productName = ZengravityTests;
 			productReference = B3502C8B2F2B6F6C00DD3120 /* ZengravityTests.xctest */;
@@ -195,6 +207,10 @@
 			);
 			mainGroup = B3502C752F2B6F6A00DD3120;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				B3502CAE2F2B700000DD3120 /* XCRemoteSwiftPackageReference "swift-composable-architecture" */,
+				B3502CAF2F2B700000DD3120 /* XCRemoteSwiftPackageReference "GRDB" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = B3502C7F2F2B6F6A00DD3120 /* Products */;
 			projectDirPath = "";
@@ -414,7 +430,7 @@
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
@@ -446,7 +462,7 @@
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
@@ -573,6 +589,43 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		B3502CAE2F2B700000DD3120 /* XCRemoteSwiftPackageReference "swift-composable-architecture" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/pointfreeco/swift-composable-architecture";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.17.0;
+			};
+		};
+		B3502CAF2F2B700000DD3120 /* XCRemoteSwiftPackageReference "GRDB" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/groue/GRDB.swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 7.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		B3502CB02F2B700000DD3120 /* ComposableArchitecture */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B3502CAE2F2B700000DD3120 /* XCRemoteSwiftPackageReference "swift-composable-architecture" */;
+			productName = ComposableArchitecture;
+		};
+		B3502CB12F2B700000DD3120 /* GRDB */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B3502CAF2F2B700000DD3120 /* XCRemoteSwiftPackageReference "GRDB" */;
+			productName = GRDB;
+		};
+		B3502CB22F2B700000DD3120 /* ComposableArchitecture */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B3502CAE2F2B700000DD3120 /* XCRemoteSwiftPackageReference "swift-composable-architecture" */;
+			productName = ComposableArchitecture;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = B3502C762F2B6F6A00DD3120 /* Project object */;
 }

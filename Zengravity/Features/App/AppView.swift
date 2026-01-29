@@ -1,0 +1,212 @@
+//
+//  AppView.swift
+//  Zengravity
+//
+//  Root view displaying the list of trips.
+//
+
+import SwiftUI
+import ComposableArchitecture
+
+/// Root view displaying all trips with navigation to itineraries.
+struct AppView: View {
+    @Bindable var store: StoreOf<AppFeature>
+    
+    var body: some View {
+        NavigationSplitView {
+            Group {
+                if store.isLoading && store.trips.isEmpty {
+                    loadingView
+                } else if store.trips.isEmpty {
+                    emptyStateView
+                } else {
+                    tripsList
+                }
+            }
+            .navigationTitle("My Trips")
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        store.send(.addTripButtonTapped)
+                    } label: {
+                        Image(systemName: "plus.circle.fill")
+                            .font(.title2)
+                    }
+                }
+            }
+        } detail: {
+            if let tripStore = store.scope(state: \.selectedTrip, action: \.selectedTrip) {
+                ItineraryView(store: tripStore.scope(state: { $0 }, action: { .presented($0) }))
+            } else {
+
+
+                ContentUnavailableView(
+                    "Select a Trip",
+                    systemImage: "airplane.departure",
+                    description: Text("Choose a trip from the sidebar to view its itinerary.")
+                )
+            }
+        }
+        .onAppear {
+            store.send(.onAppear)
+        }
+        .sheet(isPresented: $store.isShowingAddSheet) {
+            AddTripSheet(store: store)
+        }
+    }
+    
+    // MARK: - Subviews
+    
+    private var loadingView: some View {
+        VStack(spacing: 16) {
+            ProgressView()
+                .scaleEffect(1.5)
+            Text("Loading trips...")
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+    
+    private var emptyStateView: some View {
+        ContentUnavailableView {
+            Label("No Trips", systemImage: "airplane")
+        } description: {
+            Text("Create your first trip to start planning your next adventure.")
+        } actions: {
+            Button {
+                store.send(.addTripButtonTapped)
+            } label: {
+                Text("Create Trip")
+            }
+            .buttonStyle(.borderedProminent)
+        }
+    }
+    
+    private var tripsList: some View {
+        List(selection: Binding(
+            get: { store.selectedTrip?.tripId },
+            set: { id in
+                if let id {
+                    store.send(.tripTapped(id))
+                }
+            }
+        )) {
+            ForEach(store.trips) { trip in
+                TripRow(trip: trip)
+                    .tag(trip.id)
+                    .contextMenu {
+                        Button(role: .destructive) {
+                            store.send(.deleteTripTapped(trip.id))
+                        } label: {
+                            Label("Delete", systemImage: "trash")
+                        }
+                    }
+                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                        Button(role: .destructive) {
+                            store.send(.deleteTripTapped(trip.id))
+                        } label: {
+                            Label("Delete", systemImage: "trash")
+                        }
+                    }
+            }
+        }
+        .listStyle(.sidebar)
+    }
+}
+
+// MARK: - Add Trip Sheet
+
+struct AddTripSheet: View {
+    @Bindable var store: StoreOf<AppFeature>
+    @FocusState private var isTitleFocused: Bool
+    
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("Trip name", text: $store.newTripTitle)
+                        .focused($isTitleFocused)
+#if os(iOS)
+                        .textInputAutocapitalization(.words)
+#endif
+
+                } header: {
+                    Text("Create a new trip")
+                }
+            }
+            .formStyle(.grouped)
+            .navigationTitle("New Trip")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") {
+                        store.send(.addSheetCancelTapped)
+                    }
+                }
+                
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Create") {
+                        store.send(.addSheetConfirmTapped)
+                    }
+                    .disabled(store.newTripTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .fontWeight(.semibold)
+                }
+            }
+            .onAppear {
+                isTitleFocused = true
+            }
+        }
+        .frame(minWidth: 300, minHeight: 200)
+    }
+}
+
+// MARK: - Trip Row
+
+struct TripRow: View {
+    let trip: Trip
+    
+    private var dateFormatter: DateFormatter {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        return formatter
+    }
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(trip.title)
+                .font(.headline)
+            
+            HStack(spacing: 8) {
+                Label(trip.inviteCode.uppercased(), systemImage: "ticket")
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.secondary)
+                
+                Spacer()
+                
+                Text(trip.createdAt, formatter: dateFormatter)
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+// MARK: - Preview
+
+#Preview {
+    AppView(
+        store: Store(
+            initialState: AppFeature.State(
+                trips: IdentifiedArray(uniqueElements: [
+                    Trip(title: "Japan Adventure 2026"),
+                    Trip(title: "Europe Road Trip"),
+                    Trip(title: "Weekend in Goa")
+                ])
+            )
+        ) {
+            AppFeature()
+        } withDependencies: {
+            $0.databaseClient = .previewValue
+        }
+    )
+}

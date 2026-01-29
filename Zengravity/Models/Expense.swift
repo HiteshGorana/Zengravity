@@ -1,0 +1,78 @@
+//
+//  Expense.swift
+//  Zengravity
+//
+
+import Foundation
+import GRDB
+
+/// Represents a travel expense for splitting among trip members.
+struct Expense: Identifiable, Equatable, Sendable, Hashable {
+    var id: UUID
+    var tripId: UUID
+    var amount: Decimal
+    var payerId: UUID
+    var currencyCode: String  // ISO 4217 (e.g., "USD", "EUR", "INR")
+    var description: String
+    var createdAt: Date
+    
+    // Sync tracking
+    var dirtyFlag: Bool
+    
+    init(
+        id: UUID = UUID(),
+        tripId: UUID,
+        amount: Decimal,
+        payerId: UUID,
+        currencyCode: String = "USD",
+        description: String = "",
+        createdAt: Date = Date(),
+        dirtyFlag: Bool = true
+    ) {
+        self.id = id
+        self.tripId = tripId
+        self.amount = amount
+        self.payerId = payerId
+        self.currencyCode = currencyCode
+        self.description = description
+        self.createdAt = createdAt
+        self.dirtyFlag = dirtyFlag
+    }
+}
+
+extension Expense: FetchableRecord, PersistableRecord {
+    static let databaseTableName = "expenses"
+    
+    enum Columns: String, ColumnExpression {
+        case id
+        case tripId = "trip_id"
+        case amount
+        case payerId = "payer_id"
+        case currencyCode = "currency_code"
+        case description
+        case createdAt = "created_at"
+        case dirtyFlag = "dirty_flag"
+    }
+    
+    init(row: Row) throws {
+        id = row[Columns.id]
+        tripId = row[Columns.tripId]
+        amount = row[Columns.amount]
+        payerId = row[Columns.payerId]
+        currencyCode = row[Columns.currencyCode]
+        description = row[Columns.description]
+        createdAt = row[Columns.createdAt]
+        dirtyFlag = row[Columns.dirtyFlag]
+    }
+    
+    func encode(to container: inout PersistenceContainer) throws {
+        container[Columns.id] = id
+        container[Columns.tripId] = tripId
+        container[Columns.amount] = amount
+        container[Columns.payerId] = payerId
+        container[Columns.currencyCode] = currencyCode
+        container[Columns.description] = description
+        container[Columns.createdAt] = createdAt
+        container[Columns.dirtyFlag] = dirtyFlag
+    }
+}
