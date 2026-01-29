@@ -122,3 +122,27 @@ extension View {
             .shadow(color: Color.zgAccent.opacity(0.3), radius: 8, x: 0, y: 4)
     }
 }
+
+// MARK: - Animation
+
+struct Motion {
+    /// Snappy spring for interactive elements (buttons, toggles).
+    static let snappy = Animation.spring(response: 0.3, dampingFraction: 0.6)
+    
+    /// Smooth spring for layout changes and page transitions.
+    static let smooth = Animation.spring(response: 0.5, dampingFraction: 0.8)
+    
+    /// Stagger delay for list items.
+    static func stagger(index: Int) -> Double {
+        return Double(index) * 0.05
+    }
+}
+
+struct ScaleButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.95 : 1)
+            .animation(Motion.snappy, value: configuration.isPressed)
+    }
+}
+

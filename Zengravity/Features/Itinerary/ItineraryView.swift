@@ -114,6 +114,7 @@ struct ItineraryView: View {
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
                         .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 8, trailing: 16))
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
                     }
                 } header: {
                     Text(group.date, style: .date)
@@ -131,6 +132,7 @@ struct ItineraryView: View {
         .refreshable {
             store.send(.refreshButtonTapped)
         }
+        .animation(Motion.smooth, value: store.items) // Animate list changes smoothly
     }
     
     // MARK: - Grouping

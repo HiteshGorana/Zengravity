@@ -43,6 +43,7 @@ struct AppView: View {
                             Image(systemName: "plus.circle.fill")
                                 .font(.title2)
                         }
+                        .buttonStyle(ScaleButtonStyle())
                     }
                 }
 
