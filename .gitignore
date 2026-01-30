@@ -1,3 +1,7 @@
 *.pyc
 .DS_Store
 .env
+
+# Secrets - never commit these
+Secrets.xcconfig
+*.xcconfig.local

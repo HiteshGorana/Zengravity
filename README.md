@@ -138,11 +138,30 @@ Zengravity/
 
 ### Configuration
 
-For backend sync (optional):
+For backend sync, you need to configure Supabase credentials:
 
-1. Create a Supabase project at [supabase.com](https://supabase.com)
-2. Configure PowerSync with your Supabase credentials
-3. Update `Config.swift` with your API keys
+1. **Create a Supabase project** at [supabase.com](https://supabase.com)
+
+2. **Create Secrets.xcconfig** (gitignored):
+   ```bash
+   cp Secrets.xcconfig.template Secrets.xcconfig
+   ```
+
+3. **Add your credentials** to `Secrets.xcconfig`:
+   ```
+   SUPABASE_URL = https://YOUR_PROJECT_ID.supabase.co
+   SUPABASE_ANON_KEY = your_anon_key_here
+   ```
+
+4. **Alternative: Environment Variables**
+   
+   Set in Xcode scheme or terminal:
+   ```bash
+   export SUPABASE_URL="https://your-project.supabase.co"
+   export SUPABASE_ANON_KEY="your_key_here"
+   ```
+
+> ⚠️ **Never commit `Secrets.xcconfig`** - it's gitignored by default.
 
 ---
 
