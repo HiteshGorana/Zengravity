@@ -63,7 +63,7 @@ struct AppFeature {
     
     @Dependency(\.databaseClient) var databaseClient
     @Dependency(\.syncService) var syncService
-    var biometricService = BiometricService()
+    @Dependency(\.biometricClient) var biometricClient
 
     
     // MARK: - Reducer Body
@@ -128,8 +128,8 @@ struct AppFeature {
                     return .none
                     
                 case .checkBiometrics:
-                    return .run { [biometricService] send in
-                        let success = await biometricService.authenticateUser()
+                    return .run { [biometricClient] send in
+                        let success = await biometricClient.authenticate("Unlock Zengravity")
                         if success {
                             await send(.internal(.unlockApp))
                         }

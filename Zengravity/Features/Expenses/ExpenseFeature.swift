@@ -26,6 +26,19 @@ struct ExpenseFeature {
         
         var debts: [Debt] = [] // Calculated debts
         
+        /// Pre-computed balance for current user to avoid recalculation in view body.
+        var myBalance: Decimal {
+            guard let myId = members.first(where: { $0.isCurrentUser })?.id else { return 0 }
+            let credit = debts.filter { $0.to == myId }.reduce(0) { $0 + $1.amount }
+            let debt = debts.filter { $0.from == myId }.reduce(0) { $0 + $1.amount }
+            return credit - debt
+        }
+        
+        /// Total spent across all expenses.
+        var totalSpent: Decimal {
+            expenses.reduce(0) { $0 + $1.amount }
+        }
+        
         struct Debt: Equatable, Identifiable {
             var id: String { "\(from.uuidString)-\(to.uuidString)" }
             var from: UUID

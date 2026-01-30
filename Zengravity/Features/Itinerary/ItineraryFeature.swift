@@ -18,6 +18,8 @@ struct ItineraryFeature {
         var tripId: UUID
         var tripTitle: String
         var items: IdentifiedArrayOf<ItineraryItem> = []
+        /// Pre-computed grouped items by day to avoid expensive recalculation on every render.
+        var groupedItems: [DayGroup] = []
         var isLoading: Bool = false
         var selectedItemId: UUID?
         @Presents var addItemSheet: AddItemFeature.State?
@@ -32,9 +34,28 @@ struct ItineraryFeature {
             self.tripId = tripId
             self.tripTitle = tripTitle
             self.items = items
+            self.groupedItems = Self.groupByDay(Array(items))
             self.expenses = ExpenseFeature.State(tripId: tripId)
             self.vault = VaultFeature.State(tripId: tripId)
         }
+        
+        /// Groups items by calendar day and sorts them chronologically.
+        static func groupByDay(_ items: [ItineraryItem]) -> [DayGroup] {
+            let calendar = Calendar.current
+            let grouped = Dictionary(grouping: items) { item in
+                calendar.startOfDay(for: item.startTime)
+            }
+            return grouped
+                .map { DayGroup(date: $0.key, items: $0.value.sorted { $0.startTime < $1.startTime }) }
+                .sorted { $0.date < $1.date }
+        }
+    }
+    
+    /// Represents a group of itinerary items for a single day.
+    struct DayGroup: Equatable, Hashable, Identifiable {
+        var id: Date { date }
+        let date: Date
+        let items: [ItineraryItem]
     }
     
     enum Tab: String, CaseIterable, Equatable {
@@ -130,6 +151,7 @@ struct ItineraryFeature {
                     
                 case .deleteButtonTapped(let id):
                     state.items.remove(id: id)
+                    state.groupedItems = State.groupByDay(Array(state.items))
                     return .run { send in
                         do {
                             try await databaseClient.deleteItineraryItem(id)
@@ -165,6 +187,7 @@ struct ItineraryFeature {
                 case .itemsLoaded(.success(let items)):
                     state.isLoading = false
                     state.items = IdentifiedArray(uniqueElements: items)
+                    state.groupedItems = State.groupByDay(items)
                     state.errorMessage = nil
                     return .none
                     
@@ -197,6 +220,7 @@ struct ItineraryFeature {
                 } else {
                     state.items.append(item)
                 }
+                state.groupedItems = State.groupByDay(Array(state.items))
                 state.addItemSheet = nil
                 return .run { send in
                     do {

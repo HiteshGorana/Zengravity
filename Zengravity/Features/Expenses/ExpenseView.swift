@@ -40,29 +40,31 @@ struct ExpenseView: View {
                 }
                 
                 // History
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: Spacing.sm) {
                     HStack {
                         Text("Recent Activity")
                             .font(ZGFont.title3)
                             .foregroundStyle(Color.zgTextSecondary)
                         Spacer()
                     }
-                    .padding(.horizontal)
+                    .padding(.horizontal, Spacing.md)
                     
                     if store.expenses.isEmpty {
                         ContentUnavailableView("No Expenses", systemImage: "creditcard")
                             .frame(height: 200)
                     } else {
-                        ForEach(store.expenses) { expense in
-                            ExpenseRow(expense: expense) {
-                                store.send(.view(.deleteExpenseTapped(expense.id)))
+                        LazyVStack(spacing: 0) {
+                            ForEach(store.expenses) { expense in
+                                ExpenseRow(expense: expense) {
+                                    store.send(.view(.deleteExpenseTapped(expense.id)))
+                                }
                             }
                         }
                     }
                 }
             }
-            .padding(.vertical, 20)
-            .padding(.bottom, 60)
+            .padding(.vertical, Spacing.lg)
+            .padding(.bottom, Spacing.xxl + Spacing.xxl)
         }
         .background(Color.zgBackground)
         .navigationTitle("Expenses")
@@ -85,29 +87,29 @@ struct ExpenseView: View {
     // MARK: - Subviews
     
     private var dashboardHeader: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: Spacing.lg) {
             // Stats Grid
-            HStack(spacing: 16) {
+            HStack(spacing: Spacing.md) {
                 StatCard(
                     title: "Total Spent",
-                    value: store.expenses.reduce(0) { $0 + $1.amount },
+                    value: store.totalSpent,
                     color: Color.zgAccent
                 )
                 
                 StatCard(
                     title: "My Balance",
-                    value: myBalance,
-                    color: myBalance >= 0 ? Color.zgSuccess : Color.zgError,
+                    value: store.myBalance,
+                    color: store.myBalance >= 0 ? Color.zgSuccess : Color.zgError,
                     showSign: true
                 )
             }
-            .padding(.horizontal)
+            .padding(.horizontal, Spacing.md)
             
             // Members
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 16) {
+                HStack(spacing: Spacing.md) {
                     ForEach(store.members) { member in
-                        VStack(spacing: 8) {
+                        VStack(spacing: Spacing.xs) {
                             Circle()
                                 .fill(member.isCurrentUser ? Color.zgAccent : Color.gray.opacity(0.3))
                                 .frame(width: 48, height: 48)
@@ -126,7 +128,7 @@ struct ExpenseView: View {
                     Button {
                         // Add member action
                     } label: {
-                        VStack(spacing: 8) {
+                        VStack(spacing: Spacing.xs) {
                             Circle()
                                 .strokeBorder(Color.zgTextTertiary, style: StrokeStyle(lineWidth: 1, dash: [4]))
                                 .frame(width: 48, height: 48)
@@ -140,16 +142,9 @@ struct ExpenseView: View {
                         }
                     }
                 }
-                .padding(.horizontal)
+                .padding(.horizontal, Spacing.md)
             }
         }
-    }
-    
-    private var myBalance: Decimal {
-        guard let myId = store.members.first(where: { $0.isCurrentUser })?.id else { return 0 }
-        let credit = store.debts.filter { $0.to == myId }.reduce(0) { $0 + $1.amount }
-        let debt = store.debts.filter { $0.from == myId }.reduce(0) { $0 + $1.amount }
-        return credit - debt
     }
 }
 

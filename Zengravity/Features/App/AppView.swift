@@ -102,10 +102,8 @@ struct AppView: View {
     
     // MARK: - Subviews
     
-    // MARK: - Subviews
-    
     private var loadingView: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: Spacing.md) {
             ProgressView()
                 .scaleEffect(1.5)
             Text("Loading trips...")
@@ -188,9 +186,6 @@ struct AddTripSheet: View {
 #if os(iOS)
                         .textInputAutocapitalization(.words)
 #endif
-
-                } header: {
-                    Text("Create a new trip")
                 }
             }
             .formStyle(.grouped)
@@ -203,7 +198,7 @@ struct AddTripSheet: View {
                 }
                 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Create") {
+                    Button("Save") {
                         store.send(.view(.addSheetConfirmTapped))
                     }
                     .disabled(store.newTripTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -215,7 +210,7 @@ struct AddTripSheet: View {
                 isTitleFocused = true
             }
         }
-        .frame(minWidth: 300, minHeight: 200)
+        .frame(minWidth: 400, minHeight: 180)
     }
 }
 
@@ -224,40 +219,31 @@ struct AddTripSheet: View {
 struct TripRow: View {
     let trip: Trip
     
-    private var dateFormatter: DateFormatter {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .medium
-        return formatter
-    }
-    
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
             Text(trip.title)
                 .font(ZGFont.title3)
                 .foregroundStyle(Color.zgTextPrimary)
             
-            HStack(spacing: 8) {
+            HStack(spacing: Spacing.xs) {
                 Label(trip.inviteCode.uppercased(), systemImage: "ticket.fill")
                     .font(ZGFont.caption)
                     .foregroundStyle(Color.zgAccent)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
+                    .padding(.horizontal, Spacing.xs)
+                    .padding(.vertical, Spacing.xxs)
                     .background(Color.zgAccent.opacity(0.1))
                     .clipShape(Capsule())
                 
                 Spacer()
                 
-                Text(trip.createdAt, formatter: dateFormatter)
+                Text(trip.createdAt, formatter: ZGFormatters.dateFormatter)
                     .font(ZGFont.caption)
                     .foregroundStyle(Color.zgTextTertiary)
             }
         }
-        .padding(12)
-        // Note: Glass effect is applied here, but in a List, it might be better to keep it subtle
-        // or apply it to the row content if the list style interferes.
-        // For sidebar, we'll stick to a clean look with the glass modifier.
-        .glassCard(cornerRadius: 12)
-        .padding(.vertical, 4)
+        .padding(Spacing.sm)
+        .glassCard(cornerRadius: CornerRadius.md)
+        .padding(.vertical, Spacing.xxs)
     }
 }
 

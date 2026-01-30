@@ -124,31 +124,35 @@ struct ItineraryView: View {
     private var itemsList: some View {
         ScrollView {
             LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
-                ForEach(groupedByDay, id: \.date) { group in
+                ForEach(store.groupedItems) { group in
                     Section {
-                        ForEach(group.items) { item in
+                        ForEach(Array(group.items.enumerated()), id: \.element.id) { index, item in
+                            let isLastInGroup = index == group.items.count - 1
                             ItineraryItemRow(
                                 item: item,
+                                isLast: isLastInGroup,
                                 onTap: { store.send(.view(.itemTapped(item.id))) },
                                 onEdit: { store.send(.view(.editButtonTapped(item.id))) },
                                 onDelete: { store.send(.view(.deleteButtonTapped(item.id))) }
                             )
-                            .padding(.horizontal, 16)
-                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                            .padding(.horizontal, Spacing.md)
+                            .transition(.asymmetric(
+                                insertion: .move(edge: .bottom).combined(with: .opacity),
+                                removal: .opacity
+                            ))
                         }
                     } header: {
                         dateHeader(for: group.date)
                     }
                 }
             }
-            .padding(.bottom, 40)
+            .padding(.bottom, Spacing.xxl + Spacing.xs)
         }
         .scrollContentBackground(.hidden)
         .background(Color.zgBackground)
         .refreshable {
             store.send(.view(.refreshButtonTapped))
         }
-        .animation(Motion.smooth, value: store.items)
     }
     
     private func dateHeader(for date: Date) -> some View {
@@ -156,34 +160,17 @@ struct ItineraryView: View {
             Text(date, style: .date)
                 .font(ZGFont.title2)
                 .foregroundStyle(Color.zgAccent)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
+                .padding(.horizontal, Spacing.md)
+                .padding(.vertical, Spacing.xs)
                 .background(.ultraThinMaterial)
                 .clipShape(Capsule())
                 .shadow(color: Color.black.opacity(0.1), radius: 4, x: 0, y: 2)
             
             Spacer()
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.horizontal, Spacing.md)
+        .padding(.vertical, Spacing.sm)
         .background(Color.zgBackground.opacity(0.95))
-    }
-    
-    // MARK: - Grouping
-    
-    private var groupedByDay: [DayGroup] {
-        let calendar = Calendar.current
-        let grouped = Dictionary(grouping: store.items) { item in
-            calendar.startOfDay(for: item.startTime)
-        }
-        return grouped
-            .map { DayGroup(date: $0.key, items: $0.value.sorted { $0.startTime < $1.startTime }) }
-            .sorted { $0.date < $1.date }
-    }
-    
-    private struct DayGroup: Hashable {
-        let date: Date
-        let items: [ItineraryItem]
     }
 }
 

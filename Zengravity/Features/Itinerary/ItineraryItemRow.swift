@@ -12,23 +12,32 @@ import SwiftUI
 /// Designed for snapshot testing with Light/Dark mode and Dynamic Type.
 struct ItineraryItemRow: View {
     let item: ItineraryItem
+    let isLast: Bool
     let onTap: () -> Void
     let onEdit: () -> Void
     let onDelete: () -> Void
     
-    @Environment(\.colorScheme) private var colorScheme
-    
-    private var timeFormatter: DateFormatter {
-        let formatter = DateFormatter()
-        formatter.timeStyle = .short
-        return formatter
+    init(
+        item: ItineraryItem,
+        isLast: Bool = false,
+        onTap: @escaping () -> Void,
+        onEdit: @escaping () -> Void,
+        onDelete: @escaping () -> Void
+    ) {
+        self.item = item
+        self.isLast = isLast
+        self.onTap = onTap
+        self.onEdit = onEdit
+        self.onDelete = onDelete
     }
     
+    @Environment(\.colorScheme) private var colorScheme
+    
     var body: some View {
-        HStack(alignment: .top, spacing: 16) {
+        HStack(alignment: .top, spacing: Spacing.md) {
             // Time indicator
-            VStack(alignment: .trailing, spacing: 2) {
-                Text(item.startTime, formatter: timeFormatter)
+            VStack(alignment: .trailing, spacing: Spacing.xxs) {
+                Text(item.startTime, formatter: ZGFormatters.timeFormatter)
                     .font(ZGFont.caption)
                     .foregroundStyle(Color.zgTextSecondary)
                 
@@ -39,23 +48,14 @@ struct ItineraryItemRow: View {
                 }
             }
             .frame(width: 50, alignment: .trailing)
-            .padding(.top, 4)
+            .padding(.top, Spacing.xxs)
             
-            // Timeline indicator
-            VStack(spacing: 0) {
-                Circle()
-                    .fill(Color.zgAccent)
-                    .frame(width: 8, height: 8)
-                
-                // Continuous line
-                Rectangle()
-                    .fill(Color.zgAccent.opacity(0.2))
-                    .frame(width: 2)
-            }
-            .padding(.top, 6)
+            // Timeline indicator - extends full height of content
+            TimelineIndicator(isLast: isLast)
+                .padding(.top, Spacing.xs)
             
             // Content Card
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(item.title)
                     .font(ZGFont.headline)
                     .foregroundStyle(Color.zgTextPrimary)
@@ -69,21 +69,21 @@ struct ItineraryItemRow: View {
                 }
                 
                 if let lat = item.locationLat, let lng = item.locationLng {
-                    HStack(spacing: 4) {
+                    HStack(spacing: Spacing.xxs) {
                         Image(systemName: "location.fill")
                             .font(.caption2)
                         Text(String(format: "%.4f, %.4f", lat, lng))
                             .font(ZGFont.caption)
                     }
                     .foregroundStyle(Color.zgTextTertiary)
-                    .padding(.top, 4)
+                    .padding(.top, Spacing.xxs)
                 }
             }
-            .padding(12)
+            .padding(Spacing.sm)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .glassCard(cornerRadius: 12)
+            .glassCard(cornerRadius: CornerRadius.md)
         }
-        .padding(.vertical, 0) // Remove default vertical padding to let line connect better
+        .padding(.vertical, Spacing.xxs)
         .contentShape(Rectangle())
         .onTapGesture(perform: onTap)
         .contextMenu {
@@ -103,6 +103,31 @@ struct ItineraryItemRow: View {
     
     private var timelineColor: Color {
         Color.zgAccent
+    }
+}
+
+// MARK: - Timeline Indicator
+
+/// A timeline indicator that shows a dot and connecting line.
+/// The line extends to fill available height and is hidden for the last item.
+private struct TimelineIndicator: View {
+    let isLast: Bool
+    
+    var body: some View {
+        VStack(spacing: 0) {
+            // Dot
+            Circle()
+                .fill(Color.zgAccent)
+                .frame(width: 10, height: 10)
+            
+            // Connecting line - hidden for last item
+            if !isLast {
+                Rectangle()
+                    .fill(Color.zgAccent.opacity(0.3))
+                    .frame(width: 2)
+                    .frame(maxHeight: .infinity)
+            }
+        }
     }
 }
 

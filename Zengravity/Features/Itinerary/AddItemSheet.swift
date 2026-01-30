@@ -93,6 +93,7 @@ struct AddItemSheet: View {
                 focusedField = .title
             }
         }
+        .frame(minWidth: 400, minHeight: 350)
     }
 }
 

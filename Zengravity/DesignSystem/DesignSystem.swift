@@ -8,6 +8,31 @@
 
 import SwiftUI
 
+// MARK: - Spacing
+
+/// Standardized spacing values for consistent layout across the app.
+enum Spacing {
+    static let xxs: CGFloat = 4
+    static let xs: CGFloat = 8
+    static let sm: CGFloat = 12
+    static let md: CGFloat = 16
+    static let lg: CGFloat = 20
+    static let xl: CGFloat = 24
+    static let xxl: CGFloat = 32
+}
+
+// MARK: - Corner Radius
+
+/// Standardized corner radius values for consistent visual rhythm.
+enum CornerRadius {
+    static let xs: CGFloat = 4
+    static let sm: CGFloat = 8
+    static let md: CGFloat = 12
+    static let lg: CGFloat = 16
+    static let xl: CGFloat = 20
+    static let pill: CGFloat = 999
+}
+
 // MARK: - Colors
 
 extension Color {
@@ -52,9 +77,9 @@ extension View {
             .padding()
             .frame(maxWidth: .infinity)
             .background(.regularMaterial)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .clipShape(RoundedRectangle(cornerRadius: CornerRadius.md))
             .overlay(
-                RoundedRectangle(cornerRadius: 12)
+                RoundedRectangle(cornerRadius: CornerRadius.md)
                     .stroke(Color.white.opacity(0.1), lineWidth: 1)
             )
     }
@@ -75,10 +100,10 @@ extension Animation {
 struct ListItemStyle: ViewModifier {
     func body(content: Content) -> some View {
         content
-            .padding(16)
-            .glassCard(cornerRadius: 16)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 6)
+            .padding(Spacing.md)
+            .glassCard(cornerRadius: CornerRadius.lg)
+            .padding(.horizontal, Spacing.md)
+            .padding(.vertical, Spacing.xs)
     }
 }
 
@@ -160,7 +185,7 @@ struct GlassCardModifier: ViewModifier {
 
 extension View {
     /// Applies a glassmorphism card style.
-    func glassCard(cornerRadius: CGFloat = 16) -> some View {
+    func glassCard(cornerRadius: CGFloat = CornerRadius.lg) -> some View {
         modifier(GlassCardModifier(cornerRadius: cornerRadius))
     }
     
@@ -177,7 +202,7 @@ extension View {
             .padding()
             .frame(maxWidth: .infinity)
             .background(Color.zgAccent)
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .clipShape(RoundedRectangle(cornerRadius: CornerRadius.md))
             .shadow(color: Color.zgAccent.opacity(0.3), radius: 8, x: 0, y: 4)
     }
 }
@@ -205,3 +230,29 @@ struct ScaleButtonStyle: ButtonStyle {
     }
 }
 
+// MARK: - Shared Formatters
+
+/// Shared DateFormatter instances to avoid recreation on every render.
+/// DateFormatter is expensive to create - reuse these across the app.
+enum ZGFormatters {
+    /// Time formatter (e.g., "9:30 AM")
+    static let timeFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.timeStyle = .short
+        return formatter
+    }()
+    
+    /// Date formatter (e.g., "Jan 30, 2026")
+    static let dateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        return formatter
+    }()
+    
+    /// Short date formatter (e.g., "1/30/26")
+    static let shortDateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .short
+        return formatter
+    }()
+}
